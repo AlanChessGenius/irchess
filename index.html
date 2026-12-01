@@ -8,6 +8,7 @@
     <script src="/socket.io/socket.io.js"></script>
     <style>
         :root {
+            --board-scale: 1;
             --bg-main: #161512; --bg-panel: #22201d; --bg-card: #2b2925; --bg-card-hover: #35322d;
             --border: #3a3732; --text-main: #eceae6; --text-muted: #9b968e;
             --accent: #629924; --accent-hover: #72b02b; --danger: #c33c3c;
@@ -110,8 +111,7 @@
             position: absolute; width: 100%; text-align: center; font-size: 9px; font-weight: 800;
             font-family: monospace; z-index: 2; padding: 4px 0; color: #8c877e; top: 2px;
         }
-        #board { height: min(86vmin, 720px); width: min(86vmin, 720px); display: grid; grid-template: repeat(8, 12.5%) / repeat(8, 12.5%); border-radius: 4px; overflow: hidden; position: relative; }
-        .sq { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
+        #board { height: calc(min(86vmin, 720px) * var(--board-scale)); width: calc(min(86vmin, 720px) * var(--board-scale)); display: grid; grid-template: repeat(8, 12.5%) / repeat(8, 12.5%); border-radius: 4px; overflow: hidden; position: relative; }
         .w-s { background: var(--sq-l); } .b-s { background: var(--sq-d); }
         .sel, .last-mv { background-image: linear-gradient(var(--sq-hl), var(--sq-hl)); }
         .chk { background: radial-gradient(circle, rgba(220, 40, 40, 0.85) 25%, transparent 78%) !important; }
@@ -126,9 +126,11 @@
             justify-content: center; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.75); border: 1.5px solid #161512;
         }
         .game-sidebar {
-            width: 310px; height: min(86vmin, 720px); background: var(--bg-panel); border: 1px solid var(--border);
-            border-radius: 10px; display: flex; flex-direction: column; justify-content: space-between; padding: 14px;
-        }
+    width: calc(310px * var(--board-scale));
+    height: calc(min(86vmin, 720px) * var(--board-scale));
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 10px; display: flex; flex-direction: column; justify-content: space-between; padding: 14px;
+}
         .player-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
         .player-card.active-turn { border-color: var(--accent); }
         .p-name { font-size: 14px; font-weight: 700; display: block; }
@@ -163,6 +165,31 @@ border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-b
 background: var(--bg-main); border: 1px solid var(--border); border-radius: 10px;
 padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
+        .scale-handle {
+    position: fixed; left: 18px; top: 50%; transform: translateY(-50%);
+    width: 22px; height: 76px; border-radius: 10px;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    color: var(--text-muted); display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; cursor: ew-resize;
+    opacity: 0; pointer-events: none; transition: opacity 0.18s ease, background 0.15s ease, color 0.15s ease;
+    z-index: 360;
+}
+#game-scr:hover .scale-handle.can-scale,
+.scale-handle.dragging-scale.can-scale { opacity: 0.9; pointer-events: auto; }
+.scale-handle:hover { color: var(--text-main); background: var(--bg-card-hover); }
+
+.theater-btn {
+    position: fixed; top: 16px; left: 16px; z-index: 360;
+    background: var(--bg-panel); color: var(--text-main); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.theater-btn:hover { background: var(--bg-card-hover); }
+body.theater-mode { --bg-main: #0e0d0b; --bg-panel: #171613; }
+body.theater-mode .theater-btn { border-color: var(--accent); color: var(--accent-hover); }
+body.theater-mode .board-frame { border-color: transparent; box-shadow: 0 22px 60px rgba(0, 0, 0, 0.8); }
+
+.move-row { display: grid; grid-template-columns: 34px 1fr 1fr; gap: 6px; align-items: center; padding: 4px 0; }
+.move-num { color: var(--text-muted); }
  </style>
 </head>
 <body>
@@ -284,6 +311,8 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
     </div>
 
     <div id="game-scr">
+        <button id="theater-btn" class="theater-btn" onclick="toggleTheaterMode()">Режим театра</button>
+<div id="scale-handle" class="scale-handle" title="Зажми и тяни влево/вправо для масштаба">⋮</div>
         <div class="board-frame">
             <div class="board-wrap">
                 <div class="eval-bar" id="eval-bar">
@@ -327,6 +356,7 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
         </div>
     </div>
         <script>
+            let boardScale = 1;
         let game = null, sel = null, draggingFrom = null, lastMove = null, myColor = 'w', currentRoomId = null;
         let activeTimeControl = '5+0', isOffline = false, gameFinished = false;
         let opponentInfo = { nick: 'Соперник', rating: 1500 }, wTimeMs = 300000, bTimeMs = 300000, incMs = 0;
@@ -559,18 +589,26 @@ d.onclick = () => squareClick(id); b.appendChild(d);
 }
 if (isAnalysis && bestArrow) drawBestArrow(b, bestArrow);
 const hist = isAnalysis ? analysisMoves.map(m => m.san) : game.history();
-const box = document.getElementById('moves-list'); let html = '';
+const box = document.getElementById('moves-list');
+let html = '';
 for (let i = 0; i < hist.length; i += 2) {
-const m1 = moveMarks[i + 1], m2 = moveMarks[i + 2];
-const tag1 = m1 ? '' + m1.icon + '' : '';
-const tag2 = m2 ? '' + m2.icon + '' : '';
-const c1 = isAnalysis && analysisStep === i + 1 ? 'mv-cell mv-active' : 'mv-cell';
-const c2 = isAnalysis && analysisStep === i + 2 ? 'mv-cell mv-active' : 'mv-cell';
-const clk1 = isAnalysis ? 'onclick="goToMove(' + (i + 1) + ')"' : '';
-const clk2 = isAnalysis && hist[i + 1] ? 'onclick="goToMove(' + (i + 2) + ')"' : '';
-html += '' + (i / 2 + 1) + '.<span class="' + c1 + '" ' + clk1 + '>' + (hist[i] || '') + tag1 + '<span class="' + c2 + '" ' + clk2 + '>' + (hist[i + 1] || '') + tag2 + '';
+    const m1 = moveMarks[i + 1], m2 = moveMarks[i + 2];
+    const tag1 = m1 ? '<span class="mv-dot" style="background:' + m1.color + '">' + m1.icon + '</span>' : '';
+    const tag2 = m2 ? '<span class="mv-dot" style="background:' + m2.color + '">' + m2.icon + '</span>' : '';
+    const c1 = isAnalysis && analysisStep === i + 1 ? 'mv-cell mv-active' : 'mv-cell';
+    const c2 = isAnalysis && analysisStep === i + 2 ? 'mv-cell mv-active' : 'mv-cell';
+    const clk1 = isAnalysis ? 'onclick="goToMove(' + (i + 1) + ')"' : '';
+    const clk2 = isAnalysis && hist[i + 1] ? 'onclick="goToMove(' + (i + 2) + ')"' : '';
+    html += '<div class="move-row">'
+        + '<span class="move-num">' + (i / 2 + 1) + '.</span>'
+        + '<span class="' + c1 + '" ' + clk1 + '>' + (hist[i] || '') + tag1 + '</span>'
+        + '<span class="' + c2 + '" ' + clk2 + '>' + (hist[i + 1] || '') + tag2 + '</span>'
+        + '</div>';
 }
-box.innerHTML = html; if (!isAnalysis) box.scrollTop = box.scrollHeight; updateClocksUI();
+box.innerHTML = html;
+if (!isAnalysis) box.scrollTop = box.scrollHeight;
+updateClocksUI();
+updateScaleHandle();
 }
 function canControl(p) { return p && !gameFinished && p.color === game.turn() && (isOffline || game.turn() === myColor); }
 function tryMove(from, to) {
@@ -856,6 +894,59 @@ btn.disabled = false;
 btn.innerText = 'Готово ✓';
 goToMove(analysisStep);
 }
+            function toggleTheaterMode() {
+    document.body.classList.toggle('theater-mode');
+    const btn = document.getElementById('theater-btn');
+    if (btn) {
+        btn.innerText = document.body.classList.contains('theater-mode') ? 'Обычный вид' : 'Режим театра';
+    }
+}
+
+function canResizeBoard() {
+    if (!game || isAnalysis || gameFinished) return false;
+    return game.history().length <= 6;
+}
+
+function setBoardScale(val) {
+    boardScale = Math.max(0.85, Math.min(1.22, Number(val.toFixed(2))));
+    document.documentElement.style.setProperty('--board-scale', String(boardScale));
+}
+
+function updateScaleHandle() {
+    const handle = document.getElementById('scale-handle');
+    if (!handle) return;
+    const allowed = canResizeBoard();
+    if (!allowed && !handle.classList.contains('dragging-scale')) {
+        setBoardScale(1);
+    }
+    handle.classList.toggle('can-scale', allowed);
+}
+
+(function initScaleHandle() {
+    const handle = document.getElementById('scale-handle');
+    if (!handle) return;
+    handle.addEventListener('mousedown', (e) => {
+        if (!canResizeBoard()) return;
+        e.preventDefault();
+        const startX = e.clientX;
+        const startScale = boardScale;
+        handle.classList.add('dragging-scale');
+
+        const onMove = (ev) => {
+            const delta = (ev.clientX - startX) / 300;
+            setBoardScale(startScale + delta);
+        };
+        const onUp = () => {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+            handle.classList.remove('dragging-scale');
+            updateScaleHandle();
+        };
+
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+    });
+})();
  </script>
 </body>
 </html>
