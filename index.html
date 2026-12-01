@@ -531,7 +531,7 @@ function render() {
 const b = document.getElementById('board'); b.innerHTML = ''; const pos = game.board();
 const targets = new Set();
 if (sel) game.moves({ square: sel, verbose: true }).forEach(m => targets.add(m.to));
-let rows = Array.from({ length: 8 }, (, i) => i), cols = Array.from({ length: 8 }, (, i) => i);
+let rows =, cols =;
 if (myColor === 'b') { rows.reverse(); cols.reverse(); }
 for (let r of rows) {
 for (let c of cols) {
