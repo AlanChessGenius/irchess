@@ -19,6 +19,8 @@ function parseTimeControl(tc) {
 }
 
 io.on('connection', (socket) => {
+    io.emit('online_count', io.engine.clientsCount);
+
     socket.on('find_game', (payload) => {
         const tc = typeof payload === 'string' ? payload : payload.timeControl;
         const nick = payload && payload.nick ? String(payload.nick).slice(0, 18) : 'Player';
@@ -96,6 +98,7 @@ io.on('connection', (socket) => {
     });
 
     socket.on('disconnect', () => {
+        io.emit('online_count', io.engine.clientsCount);
         for (const k in waitingPlayers) {
             if (waitingPlayers[k] && waitingPlayers[k].socketId === socket.id) delete waitingPlayers[k];
         }
