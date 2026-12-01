@@ -123,11 +123,23 @@
         .promo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
         .promo-btn { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; cursor: pointer; }
         .promo-btn img { width: 100%; display: block; }
+   .online-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--bg-card); border: 1px solid var(--border);
+            padding: 4px 10px; border-radius: 6px; font-size: 12px;
+            font-weight: 600; letter-spacing: 0; color: var(--text-muted);
+        }
+        .online-dot {
+            width: 8px; height: 8px; border-radius: 50%; background: #4caf50;
+        }
     </style>
 </head>
 <body>
     <div class="topbar" id="topbar">
-        <div class="brand"><div class="brand-dot"></div>IRCHESS</div>
+        <div class="brand">
+            <div class="brand-dot"></div>IRCHESS
+            <div class="online-pill"><span class="online-dot"></span>Онлайн: <b id="online-cnt" style="color:var(--text-main)">1</b></div>
+        </div>
         <div class="top-actions">
             <button class="nav-btn" onclick="ov('p-scr')">Профиль</button>
             <button class="nav-btn" onclick="ov('f-scr')">Друзья</button>
@@ -261,6 +273,36 @@
         let lastTickTime = 0, clockTimer = null, pendingPromotion = null;
 
         const socket = io();
+        socket.on('online_count', (count) => {
+            const el = document.getElementById('online-cnt');
+            if (el) el.innerText = count;
+        });
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            const tone = (f1, f2, dur, wave, vol, delay = 0) => {
+                const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+                osc.type = wave;
+                osc.frequency.setValueAtTime(f1, now + delay);
+                osc.frequency.exponentialRampToValueAtTime(f2, now + delay + dur);
+                gain.gain.setValueAtTime(vol, now + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now + delay); osc.stop(now + delay + dur);
+            };
+            if (type === 'move') tone(180, 75, 0.08, 'triangle', 0.3);
+            else if (type === 'capture') tone(320, 90, 0.11, 'sawtooth', 0.22);
+            else if (type === 'check') { tone(520, 440, 0.12, 'sine', 0.25, 0); tone(660, 580, 0.14, 'sine', 0.25, 0.12); }
+            else if (type === 'mate') { tone(440, 440, 0.25, 'triangle', 0.25, 0); tone(554, 554, 0.25, 'triangle', 0.25, 0.12); tone(659, 659, 0.45, 'triangle', 0.3, 0.24); }
+        }
+        function triggerMoveSound(m) {
+            if (game.in_checkmate()) playSound('mate');
+            else if (game.in_check()) playSound('check');
+            else if (m && m.captured) playSound('capture');
+            else playSound('move');
+        }
         const names = ["Storm", "Ace", "Nova", "Rex", "Shadow", "King", "Wolf", "Alpha", "Titan", "Viper"];
 
         function getUser() {
@@ -338,7 +380,7 @@
             if (!game || gameFinished) return;
             if (p.senderId !== socket.id) {
                 const m = game.move(p.moveData);
-                if (m) lastMove = { from: m.from, to: m.to };
+                if (m) { lastMove = { from: m.from, to: m.to }; triggerMoveSound(m); }
             }
             wTimeMs = p.wTime; bTimeMs = p.bTime; lastTickTime = Date.now();
             render(); checkBoardGameOver();
@@ -466,6 +508,7 @@
         function execMove(from, to, promotion) {
             const m = game.move({ from, to, promotion }); if (!m) return false;
             sel = null; lastMove = { from: m.from, to: m.to };
+            triggerMoveSound(m);
             if (!isOffline && currentRoomId) socket.emit('move', { roomId: currentRoomId, moveData: { from: m.from, to: m.to, promotion } });
             checkBoardGameOver(); return true;
         }
