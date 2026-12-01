@@ -384,4 +384,779 @@
             border-radius: 8px;
             box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
         }
+#board {
+height: min(86vmin, 720px);
+width: min(86vmin, 720px);
+display: grid;
+grid-template: repeat(8, 12.5%) / repeat(8, 12.5%);
+border-radius: 4px;
+overflow: hidden;
+position: relative;
+}
+.sq {
+width: 100%;
+height: 100%;
+display: flex;
+align-items: center;
+justify-content: center;
+position: relative;
+}
+.w-s { background: var(--sq-l); }
+.b-s { background: var(--sq-d); }
+.sel, .last-mv { background-image: linear-gradient(var(--sq-hl), var(--sq-hl)); }
+.chk { background: radial-gradient(circle, rgba(220, 40, 40, 0.85) 25%, transparent 78%) !important; }
+.legal-dot {
+width: 28%;
+height: 28%;
+border-radius: 50%;
+background: rgba(20, 20, 20, 0.25);
+pointer-events: none;
+}
+.legal-cap {
+position: absolute;
+inset: 6%;
+border-radius: 50%;
+border: 4px solid rgba(20, 20, 20, 0.28);
+pointer-events: none;
+}
+.p-i {
+width: 92%;
+height: 92%;
+cursor: grab;
+z-index: 5;
+pointer-events: none;
+}
+.dragging {
+pointer-events: none;
+position: fixed;
+z-index: 1000;
+transform: translate(-50%, -50%);
+}
+/* Боковая панель вокруг доски */
+.game-sidebar {
+width: 310px;
+height: min(86vmin, 720px);
+background: var(--bg-panel);
+border: 1px solid var(--border);
+border-radius: 10px;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+padding: 14px;
+box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.player-card {
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: 8px;
+padding: 10px 14px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+.player-card.active-turn {
+border-color: var(--accent);
+}
+.p-info {
+display: flex;
+flex-direction: column;
+gap: 2px;
+}
+.p-name {
+font-size: 14px;
+font-weight: 700;
+color: var(--text-main);
+}
+.p-rat {
+font-size: 12px;
+color: var(--text-muted);
+font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.clock-box {
+background: var(--bg-main);
+border: 1px solid var(--border);
+border-radius: 6px;
+padding: 6px 12px;
+font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+font-size: 20px;
+font-weight: 700;
+color: var(--text-muted);
+min-width: 84px;
+text-align: center;
+}
+.clock-box.running {
+background: #2e3528;
+border-color: var(--accent);
+color: #fff;
+}
+.clock-box.low-time {
+background: #3d2222;
+border-color: var(--danger);
+color: #ff9c9c;
+}
+.moves-panel {
+flex: 1;
+margin: 12px 0;
+background: var(--bg-main);
+border: 1px solid var(--border);
+border-radius: 8px;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+}
+.moves-head {
+padding: 8px 12px;
+font-size: 11px;
+font-weight: 700;
+text-transform: uppercase;
+letter-spacing: 0.6px;
+color: var(--text-muted);
+background: var(--bg-card);
+border-bottom: 1px solid var(--border);
+display: flex;
+justify-content: space-between;
+}
+.moves-list {
+flex: 1;
+overflow-y: auto;
+padding: 8px 12px;
+font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+font-size: 13px;
+}
+.move-row {
+display: grid;
+grid-template-columns: 36px 1fr 1fr;
+padding: 4px 0;
+border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+.move-num { color: var(--text-muted); }
+.sidebar-controls {
+display: flex;
+gap: 8px;
+margin-bottom: 12px;
+}
+/* Окно выбора фигуры при превращении пешки */
+.promo-grid {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 10px;
+}
+.promo-btn {
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: 8px;
+padding: 10px;
+cursor: pointer;
+}
+.promo-btn:hover {
+border-color: var(--accent);
+background: var(--bg-card-hover);
+}
+.promo-btn img {
+width: 100%;
+display: block;
+}
+@media (max-width: 850px) {
+#game-scr {
+flex-direction: column;
+gap: 12px;
+padding: 10px;
+}
+#board {
+height: min(88vw, 56vh);
+width: min(88vw, 56vh);
+}
+.game-sidebar {
+width: min(92vw, 440px);
+height: auto;
+}
+.moves-panel {
+max-height: 90px;
+margin: 8px 0;
+}
+}
+
+
+IRCHESS
+
+
+Профиль
+Друзья
+Настройки
+
+Быстрая игра
+Игрок: ...
+1 + 0Bullet
+2 + 1Bullet
+3 + 0Blitz
+3 + 2Blitz
+5 + 0Blitz
+5 + 3Blitz
+10 + 0Rapid
+15 + 10Rapid
+30 + 0Rapid
+BULLET1500
+BLITZ1500
+RAPID1500
+Локальная игра (на одном экране)
+
+
+Настройки интерфейса
+Акцентный цвет
+
+
+
+
+
+Стиль доски
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Готово
+
+Поиск соперника
+Подключение к серверу...
+Отменить поиск
+
+Профиль игрока
+
+Никнейм
+
+
+Сохранить
+
+
+
+Закрыть
+
+Друзья
+Список друзей появится в следующем обновлении. Пока вы можете запускать поиск в одном контроле времени, чтобы попасть друг против друга.
+Закрыть
+
+Выберите фигуру
+
+
+Партия завершена
+В главное меню
+
+Соперник
+1500
+
+05:00
+ONLINE
+5+0
+
+
+Сдаться
+В меню
+Вы
+1500
+
+05:00
+
+
+let game = null;
+let sel = null;
+let draggingFrom = null;
+let lastMove = null;
+let myColor = 'w';
+let currentRoomId = null;
+let activeTimeControl = '5+0';
+let isOffline = false;
+let gameFinished = false;
+let opponentInfo = { nick: 'Соперник', rating: 1500 };
+let wTimeMs = 300000;
+let bTimeMs = 300000;
+let incMs = 0;
+let lastTickTime = 0;
+let clockTimer = null;
+let pendingPromotion = null;
+const socket = io();
+const names = ["Storm", "Ace", "Nova", "Rex", "Shadow", "King", "Wolf", "Alpha", "Titan", "Viper"];
+function getUser() {
+let u = JSON.parse(localStorage.getItem('ir_user'));
+if (!u || !u.rating) {
+u = {
+nick: names[Math.floor(Math.random() * names.length)] + "_" + Math.floor(10 + Math.random() * 89),
+rating: { bullet: 1500, blitz: 1500, rapid: 1500 },
+games: 0,
+w: 0,
+l: 0,
+d: 0
+};
+localStorage.setItem('ir_user', JSON.stringify(u));
+}
+return u;
+}
+function saveUser(u) {
+localStorage.setItem('ir_user', JSON.stringify(u));
+refreshMenuUI();
+}
+function getCategory(tc) {
+const mins = parseInt(String(tc).split('+')[0], 10) || 5;
+if (mins <= 2) return 'bullet';
+if (mins <= 5) return 'blitz';
+return 'rapid';
+}
+function refreshMenuUI() {
+const u = getUser();
+document.getElementById('hi').innerText = u.nick;
+document.getElementById('rb').innerText = Math.round(u.rating.bullet);
+document.getElementById('rl').innerText = Math.round(u.rating.blitz);
+document.getElementById('rr').innerText = Math.round(u.rating.rapid);
+}
+window.onload = () => {
+stT(localStorage.getItem('ir_theme') || 'g');
+setBoard(localStorage.getItem('ir_board') || 'brown');
+refreshMenuUI();
+};
+// Настройки темы
+function stT(c) {
+const map = { g: ['#629924', '#72b02b'], b: ['#3692e7', '#4aa1f3'], a: ['#bf811d', '#d49228'] };
+const pair = map[c] || map.g;
+document.documentElement.style.setProperty('--accent', pair[0]);
+document.documentElement.style.setProperty('--accent-hover', pair[1]);
+localStorage.setItem('ir_theme', c);
+document.querySelectorAll('.accent-swatch').forEach(el => el.classList.remove('active'));
+const activeEl = document.getElementById('acc-' + c);
+if (activeEl) activeEl.classList.add('active');
+}
+function setBoard(t) {
+const r = document.documentElement;
+if (t === 'green') {
+r.style.setProperty('--sq-l', '#ebecd0');
+r.style.setProperty('--sq-d', '#779556');
+} else if (t === 'slate') {
+r.style.setProperty('--sq-l', '#dee3e6');
+r.style.setProperty('--sq-d', '#8ca2ad');
+} else {
+r.style.setProperty('--sq-l', '#f0d9b5');
+r.style.setProperty('--sq-d', '#b58863');
+t = 'brown';
+}
+localStorage.setItem('ir_board', t);
+document.querySelectorAll('.board-theme-btn').forEach(el => el.classList.remove('active'));
+const activeEl = document.getElementById('brd-' + t);
+if (activeEl) activeEl.classList.add('active');
+}
+function ov(id) {
+hd();
+document.getElementById(id).style.display = 'flex';
+if (id === 'p-scr') {
+const u = getUser();
+document.getElementById('nick-input').value = u.nick;
+document.getElementById('p-d').innerHTML = <b>Сыграно партий:</b> ${u.games}<br> <b>Победы / Поражения / Ничьи:</b> ${u.w} / ${u.l} / ${u.d}<br> <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;"> <b>Bullet:</b> ${Math.round(u.rating.bullet)}<br> <b>Blitz:</b> ${Math.round(u.rating.blitz)}<br> <b>Rapid:</b> ${Math.round(u.rating.rapid)};
+}
+}
+function hd() {
+document.querySelectorAll('.ovl').forEach(o => o.style.display = 'none');
+}
+function saveNick() {
+const val = document.getElementById('nick-input').value.trim();
+if (!val) return;
+const u = getUser();
+u.nick = val.slice(0, 18);
+saveUser(u);
+ov('p-scr');
+}
+// Поиск онлайн-игры
+function startSearch(timeControl) {
+const u = getUser();
+const cat = getCategory(timeControl);
+activeTimeControl = timeControl;
+socket.emit('find_game', {
+timeControl,
+nick: u.nick,
+rating: u.rating[cat]
+});
+document.getElementById('search-status').innerText = Поиск соперника в режиме ${timeControl}...;
+ov('wait-scr');
+}
+function cancelSearch() {
+socket.emit('cancel_search');
+hd();
+}
+socket.on('game_started', (data) => {
+hd();
+isOffline = false;
+gameFinished = false;
+currentRoomId = data.roomId;
+myColor = data.color; // 'w' или 'b'
+activeTimeControl = data.timeControl;
+opponentInfo = data.opponent || { nick: 'Соперник', rating: 1500 };
+wTimeMs = data.initialMs;
+bTimeMs = data.initialMs;
+incMs = data.incMs;
+lastMove = null;
+sel = null;
+setupBoardScreen('ONLINE', data.timeControl);
+startClocks();
+});
+socket.on('move', (payload) => {
+if (!game || gameFinished) return;
+if (payload.senderId === socket.id) {
+wTimeMs = payload.wTime;
+bTimeMs = payload.bTime;
+lastTickTime = Date.now();
+updateClocksUI();
+return;
+}
+const m = game.move(payload.moveData);
+if (m) {
+lastMove = { from: m.from, to: m.to };
+}
+wTimeMs = payload.wTime;
+bTimeMs = payload.bTime;
+lastTickTime = Date.now();
+render();
+checkBoardGameOver();
+});
+socket.on('room_over', ({ winner, reason }) => {
+if (gameFinished) return;
+let text = 'Ничья';
+if (reason === 'timeout') {
+text = winner === myColor ? 'Победа! У соперника закончилось время' : 'Поражение: ваше время истекло';
+} else if (reason === 'resign') {
+text = winner === myColor ? 'Победа! Соперник сдался' : 'Вы сдались';
+} else if (reason === 'disconnect') {
+text = 'Победа! Соперник покинул игру';
+} else if (reason === 'checkmate') {
+text = winner === myColor ? 'Победа! Вы поставили мат' : 'Поражение: вам поставили мат';
+} else {
+text = 'Ничья (' + reason + ')';
+}
+concludeMatch(winner, text);
+});
+// Локальная игра
+function startOffline() {
+if (typeof Chess === 'undefined') {
+alert('Ошибка: файл chess.min.js не загружен');
+return;
+}
+hd();
+isOffline = true;
+gameFinished = false;
+currentRoomId = null;
+myColor = 'w';
+activeTimeControl = '5+0';
+opponentInfo = { nick: 'Игрок 2 (Локально)', rating: 1500 };
+wTimeMs = 300000;
+bTimeMs = 300000;
+incMs = 0;
+lastMove = null;
+sel = null;
+setupBoardScreen('OFFLINE', '5+0');
+startClocks();
+}
+function setupBoardScreen(modeText, tcText) {
+game = new Chess();
+const u = getUser();
+const cat = getCategory(tcText);
+document.getElementById('topbar').style.display = 'none';
+document.getElementById('m-scr').style.display = 'none';
+document.getElementById('game-scr').style.display = 'flex';
+document.getElementById('mode-title').innerText = modeText;
+document.getElementById('tc-badge').innerText = tcText;
+document.getElementById('resign-btn').style.display = isOffline ? 'none' : 'block';
+document.getElementById('bot-name').innerText = u.nick;
+document.getElementById('bot-rat').innerText = Math.round(u.rating[cat]);
+document.getElementById('top-name').innerText = opponentInfo.nick;
+document.getElementById('top-rat').innerText = Math.round(opponentInfo.rating);
+render();
+}
+function returnToMenu() {
+stopClocks();
+if (currentRoomId && !gameFinished && !isOffline) {
+socket.emit('resign', currentRoomId);
+}
+location.reload();
+}
+function resignGame() {
+if (gameFinished || isOffline || !currentRoomId) return;
+socket.emit('resign', currentRoomId);
+}
+// Часы
+function startClocks() {
+stopClocks();
+lastTickTime = Date.now();
+updateClocksUI();
+clockTimer = setInterval(() => {
+if (gameFinished || !game) return;
+const now = Date.now();
+const dt = now - lastTickTime;
+lastTickTime = now;
+if (game.turn() === 'w') {
+wTimeMs = Math.max(0, wTimeMs - dt);
+if (wTimeMs === 0 && isOffline) {
+concludeMatch('b', 'Время белых вышло — победа черных');
+}
+} else {
+bTimeMs = Math.max(0, bTimeMs - dt);
+if (bTimeMs === 0 && isOffline) {
+concludeMatch('w', 'Время черных вышло — победа белых');
+}
+}
+updateClocksUI();
+}, 200);
+}
+function stopClocks() {
+if (clockTimer) {
+clearInterval(clockTimer);
+clockTimer = null;
+}
+}
+function formatTime(ms) {
+const totalSec = Math.ceil(ms / 1000);
+const m = Math.floor(totalSec / 60);
+const s = totalSec % 60;
+return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+function updateClocksUI() {
+const myTime = myColor === 'w' ? wTimeMs : bTimeMs;
+const oppTime = myColor === 'w' ? bTimeMs : wTimeMs;
+const botClock = document.getElementById('bot-clock');
+const topClock = document.getElementById('top-clock');
+const botCard = document.getElementById('bot-card');
+const topCard = document.getElementById('top-card');
+botClock.innerText = formatTime(myTime);
+topClock.innerText = formatTime(oppTime);
+const isMyTurn = game && game.turn() === myColor;
+botClock.className = 'clock-box' + (isMyTurn ? ' running' : '') + (myTime < 15000 ? ' low-time' : '');
+topClock.className = 'clock-box' + (!isMyTurn ? ' running' : '') + (oppTime < 15000 ? ' low-time' : '');
+botCard.className = 'player-card' + (isMyTurn ? ' active-turn' : '');
+topCard.className = 'player-card' + (!isMyTurn ? ' active-turn' : '');
+}
+// Расчет и сохранение рейтинга Эло
+function applyEloChange(winner) {
+const u = getUser();
+const cat = getCategory(activeTimeControl);
+const myOld = u.rating[cat];
+const oppRating = opponentInfo.rating || 1500;
+let score = 0.5;
+if (winner === myColor) {
+score = 1;
+u.w += 1;
+} else if (winner && winner !== 'draw') {
+score = 0;
+u.l += 1;
+} else {
+u.d += 1;
+}
+u.games += 1;
+const expected = 1 / (1 + Math.pow(10, (oppRating - myOld) / 400));
+let delta = Math.round(32 * (score - expected));
+if (score === 1 && delta < 1) delta = 1;
+if (score === 0 && delta > -1) delta = -1;
+u.rating[cat] = Math.max(100, myOld + delta);
+saveUser(u);
+const sign = delta >= 0 ? '+' : '';
+return ${cat.toUpperCase()}: ${Math.round(u.rating[cat])} (${sign}${delta});
+}
+function concludeMatch(winner, reasonText) {
+if (gameFinished) return;
+gameFinished = true;
+stopClocks();
+const ratingSummary = applyEloChange(winner);
+document.getElementById('res-ds').innerText = reasonText;
+document.getElementById('res-rating').innerText = ratingSummary;
+document.getElementById('res-scr').style.display = 'flex';
+}
+// Отрисовка доски и истории ходов
+function render() {
+const b = document.getElementById('board');
+b.innerHTML = '';
+const pos = game.board();
+const legalTargets = new Set();
+if (sel) {
+game.moves({ square: sel, verbose: true }).forEach(m => legalTargets.add(m.to));
+}
+let rows =;
+let cols =;
+if (myColor === 'b') {
+rows.reverse();
+cols.reverse();
+}
+for (let r of rows) {
+for (let c of cols) {
+const s = pos[r][c];
+const id = String.fromCharCode(97 + c) + (8 - r);
+const d = document.createElement('div');
+const isSelected = sel === id;
+const isLast = lastMove && (lastMove.from === id || lastMove.to === id);
+d.className = sq ${(r + c) % 2 === 0 ? 'w-s' : 'b-s'}${isSelected ? ' sel' : ''}${isLast ? ' last-mv' : ''};
+d.dataset.id = id;
+if (game.in_check() && s && s.type === 'k' && s.color === game.turn()) {
+d.classList.add('chk');
+}
+if (s && draggingFrom !== id) {
+const img = document.createElement('img');
+img.src = pieces/${s.color}${s.type}.png;
+img.className = 'p-i';
+d.onmousedown = (e) => startDrag(e, id, img);
+d.appendChild(img);
+}
+if (legalTargets.has(id)) {
+const marker = document.createElement('div');
+marker.className = s ? 'legal-cap' : 'legal-dot';
+d.appendChild(marker);
+}
+d.onclick = () => squareClick(id);
+b.appendChild(d);
+}
+}
+renderMovesHistory();
+updateClocksUI();
+}
+function renderMovesHistory() {
+const hist = game.history();
+const box = document.getElementById('moves-list');
+let html = '';
+for (let i = 0; i < hist.length; i += 2) {
+const num = Math.floor(i / 2) + 1;
+const wMove = hist[i] || '';
+const bMove = hist[i + 1] || '';
+html += <div class="move-row"><span class="move-num">${num}.</span><span>${wMove}</span><span>${bMove}</span></div>;
+}
+box.innerHTML = html;
+box.scrollTop = box.scrollHeight;
+}
+function canControlPiece(piece) {
+if (!piece || gameFinished) return false;
+if (piece.color !== game.turn()) return false;
+if (!isOffline && game.turn() !== myColor) return false;
+return true;
+}
+function tryMakeMove(from, to) {
+const piece = game.get(from);
+if (!piece) return false;
+const isPromotion = piece.type === 'p' && ((piece.color === 'w' && to[1] === '8') || (piece.color === 'b' && to[1] === '1'));
+if (isPromotion) {
+const test = game.move({ from, to, promotion: 'q' });
+if (!test) return false;
+game.undo();
+openPromotionModal(from, to, piece.color);
+return true;
+}
+return executeMove(from, to, 'q');
+}
+function openPromotionModal(from, to, color) {
+pendingPromotion = { from, to };
+const grid = document.getElementById('promo-options');
+grid.innerHTML = '';
+['q', 'r', 'b', 'n'].forEach(type => {
+const btn = document.createElement('div');
+btn.className = 'promo-btn';
+btn.innerHTML = <img src="pieces/${color}${type}.png">;
+btn.onclick = () => {
+hd();
+if (pendingPromotion) {
+executeMove(pendingPromotion.from, pendingPromotion.to, type);
+pendingPromotion = null;
+render();
+}
+};
+grid.appendChild(btn);
+});
+document.getElementById('promo-scr').style.display = 'flex';
+}
+function executeMove(from, to, promotion) {
+const m = game.move({ from, to, promotion });
+if (!m) return false;
+sel = null;
+lastMove = { from: m.from, to: m.to };
+if (isOffline) {
+if (m.color === 'w') wTimeMs += incMs;
+else bTimeMs += incMs;
+} else if (currentRoomId) {
+socket.emit('move', {
+roomId: currentRoomId,
+moveData: { from: m.from, to: m.to, promotion }
+});
+}
+checkBoardGameOver();
+return true;
+}
+function squareClick(id) {
+if (gameFinished) return;
+const piece = game.get(id);
+if (sel === id) {
+sel = null;
+} else if (canControlPiece(piece)) {
+sel = id;
+} else if (sel) {
+const moved = tryMakeMove(sel, id);
+if (!moved) sel = null;
+}
+render();
+}
+function startDrag(e, from, img) {
+const piece = game.get(from);
+if (!canControlPiece(piece)) return;
+sel = from;
+draggingFrom = from;
+render();
+const ghost = img.cloneNode(true);
+ghost.classList.add('dragging');
+const sqSize = document.querySelector('.sq').offsetWidth;
+ghost.style.width = sqSize + 'px';
+ghost.style.height = sqSize + 'px';
+document.body.appendChild(ghost);
+const move = (m) => {
+ghost.style.left = m.clientX + 'px';
+ghost.style.top = m.clientY + 'px';
+};
+const stop = (s) => {
+document.removeEventListener('mousemove', move);
+document.removeEventListener('mouseup', stop);
+document.body.removeChild(ghost);
+draggingFrom = null;
+const t = document.elementFromPoint(s.clientX, s.clientY);
+const sqEl = t ? t.closest('.sq') : null;
+const to = sqEl ? sqEl.dataset.id : null;
+if (to && to !== from) {
+tryMakeMove(from, to);
+}
+render();
+};
+document.addEventListener('mousemove', move);
+document.addEventListener('mouseup', stop);
+move(e);
+}
+function checkBoardGameOver() {
+if (!game.game_over()) return;
+let winner = 'draw';
+let reason = 'draw';
+let text = 'Ничья';
+if (game.in_checkmate()) {
+winner = game.turn() === 'b' ? 'w' : 'b';
+reason = 'checkmate';
+text = winner === 'w' ? 'Мат! Победа белых' : 'Мат! Победа черных';
+} else if (game.in_stalemate()) {
+reason = 'stalemate';
+text = 'Ничья (пат)';
+} else if (game.in_threefold_repetition()) {
+reason = 'repetition';
+text = 'Ничья (троекратное повторение)';
+} else if (game.insufficient_material()) {
+reason = 'insufficient';
+text = 'Ничья (недостаточно материала)';
+}
+if (isOffline) {
+concludeMatch(winner, text);
+} else if (currentRoomId) {
+socket.emit('game_ended', { roomId: currentRoomId, winner, reason });
+concludeMatch(winner, text);
+}
+}
 
