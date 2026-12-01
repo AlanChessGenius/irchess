@@ -8,680 +8,257 @@
     <script src="/socket.io/socket.io.js"></script>
     <style>
         :root {
-            --bg-main: #161512;
-            --bg-panel: #22201d;
-            --bg-card: #2b2925;
-            --bg-card-hover: #35322d;
-            --border: #3a3732;
-            --text-main: #eceae6;
-            --text-muted: #9b968e;
-            --accent: #629924;
-            --accent-hover: #72b02b;
-            --danger: #c33c3c;
-            --sq-l: #f0d9b5;
-            --sq-d: #b58863;
-            --sq-hl: rgba(155, 199, 0, 0.45);
+            --bg-main: #161512; --bg-panel: #22201d; --bg-card: #2b2925; --bg-card-hover: #35322d;
+            --border: #3a3732; --text-main: #eceae6; --text-muted: #9b968e;
+            --accent: #629924; --accent-hover: #72b02b; --danger: #c33c3c;
+            --sq-l: #f0d9b5; --sq-d: #b58863; --sq-hl: rgba(155, 199, 0, 0.45);
         }
-
         * { box-sizing: border-box; }
-
         body {
-            margin: 0;
-            background: var(--bg-main);
-            color: var(--text-main);
-            height: 100vh;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-            user-select: none;
+            margin: 0; background: var(--bg-main); color: var(--text-main); height: 100vh; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none;
         }
-
         .topbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 60px;
-            background: var(--bg-panel);
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 28px;
-            z-index: 100;
+            position: fixed; top: 0; left: 0; right: 0; height: 60px; background: var(--bg-panel);
+            border-bottom: 1px solid var(--border); display: flex; align-items: center;
+            justify-content: space-between; padding: 0 28px; z-index: 100;
         }
-
-        .brand {
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: 1.5px;
-            color: var(--text-main);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .brand-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 3px;
-            background: var(--accent);
-        }
-
-        .top-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
+        .brand { font-size: 20px; font-weight: 800; letter-spacing: 1.5px; display: flex; align-items: center; gap: 10px; }
+        .brand-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
+        .top-actions { display: flex; gap: 10px; }
         .nav-btn {
-            background: var(--bg-card);
-            color: var(--text-main);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 8px 14px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.15s, border-color 0.15s;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border);
+            border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
         }
-
-        .nav-btn:hover {
-            background: var(--bg-card-hover);
-            border-color: #524e47;
-        }
-
-        .menu-wrap {
-            width: 100%;
-            max-width: 640px;
-            padding: 20px;
-            margin-top: 30px;
-        }
-
+        .nav-btn:hover { background: var(--bg-card-hover); border-color: #524e47; }
+        .menu-wrap { width: 100%; max-width: 620px; padding: 20px; margin-top: 30px; }
         .panel {
-            background: var(--bg-panel);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 26px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px;
+            padding: 26px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
         }
-
         .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 18px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
         }
-
-        .panel-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--text-main);
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-        }
-
-        .user-badge {
-            font-size: 13px;
-            color: var(--text-muted);
-            background: var(--bg-card);
-            padding: 5px 12px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
-        }
-
-        .user-badge b {
-            color: var(--text-main);
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
+        .panel-title { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+        .user-badge { font-size: 13px; color: var(--text-muted); background: var(--bg-card); padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); }
+        .user-badge b { color: var(--text-main); }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
         .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 16px 10px;
-            text-align: center;
-            cursor: pointer;
-            transition: background 0.15s, border-color 0.15s, transform 0.1s;
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+            padding: 16px 10px; text-align: center; cursor: pointer; transition: 0.15s;
         }
-
-        .card:hover {
-            background: var(--bg-card-hover);
-            border-color: var(--accent);
-            transform: translateY(-1px);
-        }
-
-        .card b {
-            font-size: 21px;
-            font-weight: 700;
-            display: block;
-            color: var(--text-main);
-            margin-bottom: 4px;
-        }
-
-        .card span {
-            font-size: 11px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            font-weight: 600;
-        }
-
+        .card:hover { background: var(--bg-card-hover); border-color: var(--accent); transform: translateY(-1px); }
+        .card b { font-size: 21px; display: block; margin-bottom: 4px; }
+        .card span { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
         .rating-bar {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            background: var(--bg-main);
-            padding: 12px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: var(--bg-main);
+            padding: 12px; border-radius: 10px; border: 1px solid var(--border); text-align: center;
         }
-
-        .r-item {
-            text-align: center;
-            padding: 4px;
-        }
-
-        .r-item .r-lbl {
-            font-size: 11px;
-            color: var(--text-muted);
-            font-weight: 700;
-            letter-spacing: 0.8px;
-            display: block;
-            margin-bottom: 2px;
-        }
-
-        .r-item b {
-            font-size: 18px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            color: var(--text-main);
-        }
-
-        .offline-row {
-            margin-top: 14px;
-            display: flex;
-            gap: 10px;
-        }
-
+        .r-lbl { font-size: 11px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 2px; }
+        .rating-bar b { font-size: 18px; font-family: monospace; }
+        .offline-row { margin-top: 14px; display: flex; }
         .btn {
-            cursor: pointer;
-            border: 1px solid transparent;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 13px;
-            padding: 12px 18px;
-            color: #fff;
-            transition: background 0.15s, opacity 0.15s;
-            text-align: center;
+            cursor: pointer; border: 1px solid transparent; border-radius: 8px; font-weight: 600;
+            font-size: 13px; padding: 12px 18px; color: #fff; text-align: center;
         }
-
-        .btn-primary {
-            background: var(--accent);
-        }
-
-        .btn-primary:hover {
-            background: var(--accent-hover);
-        }
-
-        .btn-secondary {
-            background: var(--bg-card);
-            border-color: var(--border);
-            color: var(--text-main);
-        }
-
-        .btn-secondary:hover {
-            background: var(--bg-card-hover);
-        }
-
-        .btn-danger {
-            background: rgba(195, 60, 60, 0.18);
-            border-color: var(--danger);
-            color: #ff8a8a;
-        }
-
-        .btn-danger:hover {
-            background: var(--danger);
-            color: #fff;
-        }
-
+        .btn-primary { background: var(--accent); }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-secondary { background: var(--bg-card); border-color: var(--border); color: var(--text-main); }
+        .btn-secondary:hover { background: var(--bg-card-hover); }
+        .btn-danger { background: rgba(195, 60, 60, 0.18); border-color: var(--danger); color: #ff8a8a; }
+        .btn-danger:hover { background: var(--danger); color: #fff; }
         .ovl {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.72);
-            z-index: 400;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 400;
+            display: none; align-items: center; justify-content: center; padding: 16px;
         }
-
         .modal {
-            background: var(--bg-panel);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 24px;
-            width: 100%;
-            max-width: 420px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+            background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px;
+            padding: 24px; width: 100%; max-width: 420px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
         }
-
-        .modal h2 {
-            margin: 0 0 16px;
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-main);
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 12px;
-        }
-
-        .set-group {
-            margin-bottom: 18px;
-        }
-
-        .set-label {
-            font-size: 12px;
-            color: var(--text-muted);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            margin-bottom: 8px;
-            display: block;
-        }
-
-        .swatch-row {
-            display: flex;
-            gap: 10px;
-        }
-
-        .accent-swatch {
-            flex: 1;
-            height: 36px;
-            border-radius: 8px;
-            cursor: pointer;
-            border: 2px solid transparent;
-            transition: transform 0.1s;
-        }
-
-        .accent-swatch.active {
-            border-color: #fff;
-        }
-
-        .board-theme-btn {
-            flex: 1;
-            height: 44px;
-            border-radius: 8px;
-            cursor: pointer;
-            border: 2px solid var(--border);
-            display: flex;
-            overflow: hidden;
-        }
-
-        .board-theme-btn.active {
-            border-color: #fff;
-        }
-
+        .modal h2 { margin: 0 0 16px; font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+        .set-group { margin-bottom: 18px; }
+        .set-label { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 8px; display: block; }
+        .swatch-row { display: flex; gap: 10px; }
+        .accent-swatch { flex: 1; height: 36px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; }
+        .accent-swatch.active, .board-theme-btn.active { border-color: #fff; }
+        .board-theme-btn { flex: 1; height: 44px; border-radius: 8px; cursor: pointer; border: 2px solid var(--border); display: flex; overflow: hidden; }
         .input-nick {
-            width: 100%;
-            background: var(--bg-main);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 10px 12px;
-            border-radius: 8px;
-            font-size: 14px;
-            outline: none;
+            width: 100%; background: var(--bg-main); border: 1px solid var(--border); color: var(--text-main);
+            padding: 10px 12px; border-radius: 8px; font-size: 14px; outline: none;
         }
-
-        .input-nick:focus {
-            border-color: var(--accent);
-        }
-
-        .stat-box {
-            background: var(--bg-main);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 14px;
-            margin: 14px 0;
-            font-size: 14px;
-            line-height: 1.9;
-        }
-
+        .stat-box { background: var(--bg-main); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 14px 0; font-size: 14px; line-height: 1.9; }
         #game-scr {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 300;
-            background: var(--bg-main);
-            align-items: center;
-            justify-content: center;
-            gap: 24px;
-            padding: 20px;
+            display: none; position: fixed; inset: 0; z-index: 300; background: var(--bg-main);
+            align-items: center; justify-content: center; gap: 24px; padding: 20px;
         }
-
-        .board-frame {
-            padding: 8px;
-            background: var(--bg-panel);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+        .board-frame { padding: 8px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6); }
+        #board { height: min(86vmin, 720px); width: min(86vmin, 720px); display: grid; grid-template: repeat(8, 12.5%) / repeat(8, 12.5%); border-radius: 4px; overflow: hidden; }
+        .sq { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
+        .w-s { background: var(--sq-l); } .b-s { background: var(--sq-d); }
+        .sel, .last-mv { background-image: linear-gradient(var(--sq-hl), var(--sq-hl)); }
+        .chk { background: radial-gradient(circle, rgba(220, 40, 40, 0.85) 25%, transparent 78%) !important; }
+        .legal-dot { width: 28%; height: 28%; border-radius: 50%; background: rgba(20, 20, 20, 0.25); pointer-events: none; }
+        .legal-cap { position: absolute; inset: 6%; border-radius: 50%; border: 4px solid rgba(20, 20, 20, 0.28); pointer-events: none; }
+        .p-i { width: 92%; height: 92%; z-index: 5; pointer-events: none; }
+        .dragging { pointer-events: none; position: fixed; z-index: 1000; transform: translate(-50%, -50%); }
+        .game-sidebar {
+            width: 310px; height: min(86vmin, 720px); background: var(--bg-panel); border: 1px solid var(--border);
+            border-radius: 10px; display: flex; flex-direction: column; justify-content: space-between; padding: 14px;
         }
+        .player-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
+        .player-card.active-turn { border-color: var(--accent); }
+        .p-name { font-size: 14px; font-weight: 700; display: block; }
+        .p-rat { font-size: 12px; color: var(--text-muted); font-family: monospace; }
+        .clock-box { background: var(--bg-main); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font-family: monospace; font-size: 20px; font-weight: 700; color: var(--text-muted); min-width: 84px; text-align: center; }
+        .clock-box.running { background: #2e3528; border-color: var(--accent); color: #fff; }
+        .clock-box.low-time { background: #3d2222; border-color: var(--danger); color: #ff9c9c; }
+        .moves-panel { flex: 1; margin: 12px 0; background: var(--bg-main); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
+        .moves-head { padding: 8px 12px; font-size: 11px; font-weight: 700; color: var(--text-muted); background: var(--bg-card); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+        .moves-list { flex: 1; overflow-y: auto; padding: 8px 12px; font-family: monospace; font-size: 13px; }
+        .move-row { display: grid; grid-template-columns: 36px 1fr 1fr; padding: 4px 0; }
+        .move-num { color: var(--text-muted); }
+        .sidebar-controls { display: flex; gap: 8px; margin-bottom: 12px; }
+        .promo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .promo-btn { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; cursor: pointer; }
+        .promo-btn img { width: 100%; display: block; }
+    </style>
+</head>
+<body>
+    <div class="topbar" id="topbar">
+        <div class="brand"><div class="brand-dot"></div>IRCHESS</div>
+        <div class="top-actions">
+            <button class="nav-btn" onclick="ov('p-scr')">Профиль</button>
+            <button class="nav-btn" onclick="ov('f-scr')">Друзья</button>
+            <button class="nav-btn" onclick="ov('set-ovl')">Настройки</button>
+        </div>
+    </div>
 
-        #board {
-            height: min(86vmin, 720px);
-            width: min(86vmin, 720px);
-            display: grid;
-            grid-template: repeat(8, 12.5%) / repeat(8, 12.5%);
-        border-radius: 4px;
-overflow: hidden;
-position: relative;
-}
-.sq {
-width: 100%;
-height: 100%;
-display: flex;
-align-items: center;
-justify-content: center;
-position: relative;
-}
-.w-s { background: var(--sq-l); }
-.b-s { background: var(--sq-d); }
-.sel, .last-mv { background-image: linear-gradient(var(--sq-hl), var(--sq-hl)); }
-.chk { background: radial-gradient(circle, rgba(220, 40, 40, 0.85) 25%, transparent 78%) !important; }
-.legal-dot {
-width: 28%;
-height: 28%;
-border-radius: 50%;
-background: rgba(20, 20, 20, 0.25);
-pointer-events: none;
-}
-.legal-cap {
-position: absolute;
-inset: 6%;
-border-radius: 50%;
-border: 4px solid rgba(20, 20, 20, 0.28);
-pointer-events: none;
-}
-.p-i {
-width: 92%;
-height: 92%;
-cursor: grab;
-z-index: 5;
-pointer-events: none;
-}
-.dragging {
-pointer-events: none;
-position: fixed;
-z-index: 1000;
-transform: translate(-50%, -50%);
-}
-.game-sidebar {
-width: 310px;
-height: min(86vmin, 720px);
-background: var(--bg-panel);
-border: 1px solid var(--border);
-border-radius: 10px;
-display: flex;
-flex-direction: column;
-justify-content: space-between;
-padding: 14px;
-box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-}
-.player-card {
-background: var(--bg-card);
-border: 1px solid var(--border);
-border-radius: 8px;
-padding: 10px 14px;
-display: flex;
-align-items: center;
-justify-content: space-between;
-}
-.player-card.active-turn {
-border-color: var(--accent);
-}
-.p-info {
-display: flex;
-flex-direction: column;
-gap: 2px;
-}
-.p-name {
-font-size: 14px;
-font-weight: 700;
-color: var(--text-main);
-}
-.p-rat {
-font-size: 12px;
-color: var(--text-muted);
-font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-.clock-box {
-background: var(--bg-main);
-border: 1px solid var(--border);
-border-radius: 6px;
-padding: 6px 12px;
-font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-font-size: 20px;
-font-weight: 700;
-color: var(--text-muted);
-min-width: 84px;
-text-align: center;
-}
-.clock-box.running {
-background: #2e3528;
-border-color: var(--accent);
-color: #fff;
-}
-.clock-box.low-time {
-background: #3d2222;
-border-color: var(--danger);
-color: #ff9c9c;
-}
-.moves-panel {
-flex: 1;
-margin: 12px 0;
-background: var(--bg-main);
-border: 1px solid var(--border);
-border-radius: 8px;
-display: flex;
-flex-direction: column;
-overflow: hidden;
-}
-.moves-head {
-padding: 8px 12px;
-font-size: 11px;
-font-weight: 700;
-text-transform: uppercase;
-letter-spacing: 0.6px;
-color: var(--text-muted);
-background: var(--bg-card);
-border-bottom: 1px solid var(--border);
-display: flex;
-justify-content: space-between;
-}
-.moves-list {
-flex: 1;
-overflow-y: auto;
-padding: 8px 12px;
-font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-font-size: 13px;
-}
-.move-row {
-display: grid;
-grid-template-columns: 36px 1fr 1fr;
-padding: 4px 0;
-border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-}
-.move-num { color: var(--text-muted); }
-.sidebar-controls {
-display: flex;
-gap: 8px;
-margin-bottom: 12px;
-}
-.promo-grid {
-display: grid;
-grid-template-columns: repeat(4, 1fr);
-gap: 10px;
-}
-.promo-btn {
-background: var(--bg-card);
-border: 1px solid var(--border);
-border-radius: 8px;
-padding: 10px;
-cursor: pointer;
-}
-.promo-btn:hover {
-border-color: var(--accent);
-background: var(--bg-card-hover);
-}
-.promo-btn img {
-width: 100%;
-display: block;
-}
-@media (max-width: 850px) {
-#game-scr {
-flex-direction: column;
-gap: 12px;
-padding: 10px;
-}
-#board {
-height: min(88vw, 56vh);
-width: min(88vw, 56vh);
-}
-.game-sidebar {
-width: min(92vw, 440px);
-height: auto;
-}
-.moves-panel {
-max-height: 90px;
-margin: 8px 0;
-}
-}
+    <div id="m-scr" class="menu-wrap">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">Быстрая игра</div>
+                <div class="user-badge">Игрок: <b id="hi">...</b></div>
+            </div>
+            <div class="grid">
+                <div class="card" onclick="startSearch('1+0')"><b>1 + 0</b><span>Bullet</span></div>
+                <div class="card" onclick="startSearch('2+1')"><b>2 + 1</b><span>Bullet</span></div>
+                <div class="card" onclick="startSearch('3+0')"><b>3 + 0</b><span>Blitz</span></div>
+                <div class="card" onclick="startSearch('3+2')"><b>3 + 2</b><span>Blitz</span></div>
+                <div class="card" onclick="startSearch('5+0')"><b>5 + 0</b><span>Blitz</span></div>
+                <div class="card" onclick="startSearch('5+3')"><b>5 + 3</b><span>Blitz</span></div>
+                <div class="card" onclick="startSearch('10+0')"><b>10 + 0</b><span>Rapid</span></div>
+                <div class="card" onclick="startSearch('15+10')"><b>15 + 10</b><span>Rapid</span></div>
+                <div class="card" onclick="startSearch('30+0')"><b>30 + 0</b><span>Rapid</span></div>
+            </div>
+            <div class="rating-bar">
+                <div><span class="r-lbl">BULLET</span><b id="rb">1500</b></div>
+                <div><span class="r-lbl">BLITZ</span><b id="rl">1500</b></div>
+                <div><span class="r-lbl">RAPID</span><b id="rr">1500</b></div>
+            </div>
+            <div class="offline-row">
+                <button class="btn btn-secondary" style="flex:1" onclick="startOffline()">Локальная игра (на одном экране)</button>
+            </div>
+        </div>
+    </div>
 
+    <div id="set-ovl" class="ovl" onclick="hd()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2>Настройки интерфейса</h2>
+            <div class="set-group">
+                <span class="set-label">Акцентный цвет</span>
+                <div class="swatch-row">
+                    <div class="accent-swatch" id="acc-g" style="background:#629924" onclick="stT('g')"></div>
+                    <div class="accent-swatch" id="acc-b" style="background:#3692e7" onclick="stT('b')"></div>
+                    <div class="accent-swatch" id="acc-a" style="background:#bf811d" onclick="stT('a')"></div>
+                </div>
+            </div>
+            <div class="set-group">
+                <span class="set-label">Стиль доски</span>
+                <div class="swatch-row">
+                    <div class="board-theme-btn" id="brd-brown" onclick="setBoard('brown')"><div style="flex:1;background:#f0d9b5"></div><div style="flex:1;background:#b58863"></div></div>
+                    <div class="board-theme-btn" id="brd-green" onclick="setBoard('green')"><div style="flex:1;background:#ebecd0"></div><div style="flex:1;background:#779556"></div></div>
+                    <div class="board-theme-btn" id="brd-slate" onclick="setBoard('slate')"><div style="flex:1;background:#dee3e6"></div><div style="flex:1;background:#8ca2ad"></div></div>
+                </div>
+            </div>
+            <button class="btn btn-secondary" style="width:100%" onclick="hd()">Готово</button>
+        </div>
+    </div>
 
-IRCHESS
+    <div id="wait-scr" class="ovl">
+        <div class="modal" style="text-align:center;">
+            <h2>Поиск соперника</h2>
+            <p id="search-status" style="color:var(--text-muted); margin: 20px 0;">Подключение к серверу...</p>
+            <button class="btn btn-secondary" style="width:100%" onclick="cancelSearch()">Отменить поиск</button>
+        </div>
+    </div>
 
+    <div id="p-scr" class="ovl" onclick="hd()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2>Профиль игрока</h2>
+            <div class="set-group">
+                <span class="set-label">Никнейм</span>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="nick-input" class="input-nick" maxlength="18" placeholder="Введите ник">
+                    <button class="btn btn-primary" onclick="saveNick()">Сохранить</button>
+                </div>
+            </div>
+            <div id="p-d" class="stat-box"></div>
+            <button class="btn btn-secondary" style="width:100%" onclick="hd()">Закрыть</button>
+        </div>
+    </div>
 
-Профиль
-Друзья
-Настройки
+    <div id="f-scr" class="ovl" onclick="hd()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2>Друзья</h2>
+            <p style="color:var(--text-muted); font-size:14px; margin: 16px 0 22px;">Список друзей появится позже. Чтобы сыграть с другом, просто нажмите поиск в одном контроле времени одновременно.</p>
+            <button class="btn btn-secondary" style="width:100%" onclick="hd()">Закрыть</button>
+        </div>
+    </div>
 
-Быстрая игра
-Игрок: ...
-1 + 0Bullet
-2 + 1Bullet
-3 + 0Blitz
-3 + 2Blitz
-5 + 0Blitz
-5 + 3Blitz
-10 + 0Rapid
-15 + 10Rapid
-30 + 0Rapid
-BULLET1500
-BLITZ1500
-RAPID1500
-Локальная игра (на одном экране)
+    <div id="promo-scr" class="ovl">
+        <div class="modal" style="max-width:340px; text-align:center;">
+            <h2>Выберите фигуру</h2>
+            <div class="promo-grid" id="promo-options"></div>
+        </div>
+    </div>
 
+    <div id="res-scr" class="ovl">
+        <div class="modal" style="text-align:center;">
+            <h2>Партия завершена</h2>
+            <p id="res-ds" style="font-size:18px; font-weight:700; margin: 14px 0 6px;"></p>
+            <p id="res-rating" style="font-size:15px; color:var(--text-muted); margin: 0 0 22px;"></p>
+            <button class="btn btn-primary" style="width:100%" onclick="returnToMenu()">В главное меню</button>
+        </div>
+    </div>
 
-Настройки интерфейса
-Акцентный цвет
-
-
-
-
-
-Стиль доски
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Готово
-
-Поиск соперника
-Подключение к серверу...
-Отменить поиск
-
-Профиль игрока
-
-Никнейм
-
-
-Сохранить
-
-
-
-Закрыть
-
-Друзья
-Список друзей появится в следующем обновлении. Пока вы можете запускать поиск в одном контроле времени, чтобы попасть друг против друга.
-Закрыть
-
-Выберите фигуру
-
-
-Партия завершена
-В главное меню
-
-Соперник
-1500
-
-05:00
-ONLINE
-5+0
-
-
-Сдаться
-В меню
-Вы
-1500
-
-05:00
-
-
-
----
-
-### Часть 2 из 2 — конец `index.html` (вставь сразу после первой части)
-
-```html
+    <div id="game-scr">
+        <div class="board-frame"><div id="board"></div></div>
+        <div class="game-sidebar">
+            <div class="player-card" id="top-card">
+                <div><span class="p-name" id="top-name">Соперник</span><span class="p-rat" id="top-rat">1500</span></div>
+                <div class="clock-box" id="top-clock">05:00</div>
+            </div>
+            <div class="moves-panel">
+                <div class="moves-head"><span id="mode-title">ONLINE</span><span id="tc-badge">5+0</span></div>
+                <div class="moves-list" id="moves-list"></div>
+            </div>
+            <div class="sidebar-controls">
+                <button class="btn btn-danger" style="flex:1" id="resign-btn" onclick="resignGame()">Сдаться</button>
+                <button class="btn btn-secondary" style="flex:1" onclick="returnToMenu()">В меню</button>
+            </div>
+            <div class="player-card" id="bot-card">
+                <div><span class="p-name" id="bot-name">Вы</span><span class="p-rat" id="bot-rat">1500</span></div>
+                <div class="clock-box" id="bot-clock">05:00</div>
+            </div>
+        </div>
+    </div>
     <script>
-        let game = null;
-        let sel = null;
-        let draggingFrom = null;
-        let lastMove = null;
-        let myColor = 'w';
-        let currentRoomId = null;
-        let activeTimeControl = '5+0';
-        let isOffline = false;
-        let gameFinished = false;
-
-        let opponentInfo = { nick: 'Соперник', rating: 1500 };
-        let wTimeMs = 300000;
-        let bTimeMs = 300000;
-        let incMs = 0;
-        let lastTickTime = 0;
-        let clockTimer = null;
-        let pendingPromotion = null;
+        let game = null, sel = null, draggingFrom = null, lastMove = null, myColor = 'w', currentRoomId = null;
+        let activeTimeControl = '5+0', isOffline = false, gameFinished = false;
+        let opponentInfo = { nick: 'Соперник', rating: 1500 }, wTimeMs = 300000, bTimeMs = 300000, incMs = 0;
+        let lastTickTime = 0, clockTimer = null, pendingPromotion = null;
 
         const socket = io();
         const names = ["Storm", "Ace", "Nova", "Rex", "Shadow", "King", "Wolf", "Alpha", "Titan", "Viper"];
@@ -689,32 +266,16 @@ ONLINE
         function getUser() {
             let u = JSON.parse(localStorage.getItem('ir_user'));
             if (!u || !u.rating) {
-                u = {
-                    nick: names[Math.floor(Math.random() * names.length)] + "_" + Math.floor(10 + Math.random() * 89),
-                    rating: { bullet: 1500, blitz: 1500, rapid: 1500 },
-                    games: 0,
-                    w: 0,
-                    l: 0,
-                    d: 0
-                };
+                u = { nick: names[Math.floor(Math.random() * names.length)] + "_" + Math.floor(10 + Math.random() * 89), rating: { bullet: 1500, blitz: 1500, rapid: 1500 }, games: 0, w: 0, l: 0, d: 0 };
                 localStorage.setItem('ir_user', JSON.stringify(u));
             }
             return u;
         }
-
-        function saveUser(u) {
-            localStorage.setItem('ir_user', JSON.stringify(u));
-            refreshMenuUI();
-        }
-
+        function saveUser(u) { localStorage.setItem('ir_user', JSON.stringify(u)); refreshMenuUI(); }
         function getCategory(tc) {
-            const [mStr] = String(tc || '5+0').split('+');
-            const mins = parseInt(mStr, 10) || 5;
-            if (mins <= 2) return 'bullet';
-            if (mins <= 5) return 'blitz';
-            return 'rapid';
+            const mins = parseInt(String(tc || '5+0').split('+')[0], 10) || 5;
+            return mins <= 2 ? 'bullet' : (mins <= 5 ? 'blitz' : 'rapid');
         }
-
         function refreshMenuUI() {
             const u = getUser();
             document.getElementById('hi').innerText = u.nick;
@@ -722,474 +283,223 @@ ONLINE
             document.getElementById('rl').innerText = Math.round(u.rating.blitz);
             document.getElementById('rr').innerText = Math.round(u.rating.rapid);
         }
-
         window.onload = () => {
             stT(localStorage.getItem('ir_theme') || 'g');
             setBoard(localStorage.getItem('ir_board') || 'brown');
             refreshMenuUI();
         };
-
         function stT(c) {
             const map = { g: ['#629924', '#72b02b'], b: ['#3692e7', '#4aa1f3'], a: ['#bf811d', '#d49228'] };
-            const [mainColor, hoverColor] = map[c] || map.g;
-            document.documentElement.style.setProperty('--accent', mainColor);
-            document.documentElement.style.setProperty('--accent-hover', hoverColor);
+            const [m, h] = map[c] || map.g;
+            document.documentElement.style.setProperty('--accent', m);
+            document.documentElement.style.setProperty('--accent-hover', h);
             localStorage.setItem('ir_theme', c);
             document.querySelectorAll('.accent-swatch').forEach(el => el.classList.remove('active'));
-            const activeEl = document.getElementById('acc-' + c);
-            if (activeEl) activeEl.classList.add('active');
+            const a = document.getElementById('acc-' + c); if (a) a.classList.add('active');
         }
-
         function setBoard(t) {
             const r = document.documentElement;
-            if (t === 'green') {
-                r.style.setProperty('--sq-l', '#ebecd0');
-                r.style.setProperty('--sq-d', '#779556');
-            } else if (t === 'slate') {
-                r.style.setProperty('--sq-l', '#dee3e6');
-                r.style.setProperty('--sq-d', '#8ca2ad');
-            } else {
-                r.style.setProperty('--sq-l', '#f0d9b5');
-                r.style.setProperty('--sq-d', '#b58863');
-                t = 'brown';
-            }
+            if (t === 'green') { r.style.setProperty('--sq-l', '#ebecd0'); r.style.setProperty('--sq-d', '#779556'); }
+            else if (t === 'slate') { r.style.setProperty('--sq-l', '#dee3e6'); r.style.setProperty('--sq-d', '#8ca2ad'); }
+            else { r.style.setProperty('--sq-l', '#f0d9b5'); r.style.setProperty('--sq-d', '#b58863'); t = 'brown'; }
             localStorage.setItem('ir_board', t);
             document.querySelectorAll('.board-theme-btn').forEach(el => el.classList.remove('active'));
-            const activeEl = document.getElementById('brd-' + t);
-            if (activeEl) activeEl.classList.add('active');
+            const a = document.getElementById('brd-' + t); if (a) a.classList.add('active');
         }
-
         function ov(id) {
-            hd();
-            document.getElementById(id).style.display = 'flex';
+            hd(); document.getElementById(id).style.display = 'flex';
             if (id === 'p-scr') {
                 const u = getUser();
                 document.getElementById('nick-input').value = u.nick;
-                document.getElementById('p-d').innerHTML = `
-                    <b>Сыграно партий:</b> ${u.games}<br>
-                    <b>Победы / Поражения / Ничьи:</b> ${u.w} / ${u.l} / ${u.d}<br>
-                    <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;">
-                    <b>Bullet:</b> ${Math.round(u.rating.bullet)}<br>
-                    <b>Blitz:</b> ${Math.round(u.rating.blitz)}<br>
-                    <b>Rapid:</b> ${Math.round(u.rating.rapid)}
-                `;
+                document.getElementById('p-d').innerHTML = `<b>Партий:</b> ${u.games} (${u.w}W / ${u.l}L / ${u.d}D)<br><b>Bullet:</b> ${Math.round(u.rating.bullet)} | <b>Blitz:</b> ${Math.round(u.rating.blitz)} | <b>Rapid:</b> ${Math.round(u.rating.rapid)}`;
             }
         }
-
-        function hd() {
-            document.querySelectorAll('.ovl').forEach(o => o.style.display = 'none');
-        }
-
+        function hd() { document.querySelectorAll('.ovl').forEach(o => o.style.display = 'none'); }
         function saveNick() {
             const val = document.getElementById('nick-input').value.trim();
             if (!val) return;
-            const u = getUser();
-            u.nick = val.slice(0, 18);
-            saveUser(u);
-            ov('p-scr');
+            const u = getUser(); u.nick = val.slice(0, 18); saveUser(u); ov('p-scr');
         }
-
-        function startSearch(timeControl) {
-            const u = getUser();
-            const cat = getCategory(timeControl);
-            activeTimeControl = timeControl;
-            socket.emit('find_game', {
-                timeControl,
-                nick: u.nick,
-                rating: u.rating[cat]
-            });
-            document.getElementById('search-status').innerText = `Поиск соперника в режиме ${timeControl}...`;
+        function startSearch(tc) {
+            const u = getUser(); activeTimeControl = tc;
+            socket.emit('find_game', { timeControl: tc, nick: u.nick, rating: u.rating[getCategory(tc)] });
+            document.getElementById('search-status').innerText = `Поиск соперника (${tc})...`;
             ov('wait-scr');
         }
-
-        function cancelSearch() {
-            socket.emit('cancel_search');
-            hd();
-        }
+        function cancelSearch() { socket.emit('cancel_search'); hd(); }
 
         socket.on('game_started', (data) => {
-            hd();
-            isOffline = false;
-            gameFinished = false;
-            currentRoomId = data.roomId;
-            myColor = data.color;
-            activeTimeControl = data.timeControl;
-            opponentInfo = data.opponent || { nick: 'Соперник', rating: 1500 };
-
-            wTimeMs = data.initialMs;
-            bTimeMs = data.initialMs;
-            incMs = data.incMs;
-            lastMove = null;
-            sel = null;
-
-            setupBoardScreen('ONLINE', data.timeControl);
-            startClocks();
+            hd(); isOffline = false; gameFinished = false; currentRoomId = data.roomId; myColor = data.color;
+            activeTimeControl = data.timeControl; opponentInfo = data.opponent || { nick: 'Соперник', rating: 1500 };
+            wTimeMs = data.initialMs; bTimeMs = data.initialMs; incMs = data.incMs; lastMove = null; sel = null;
+            setupBoardScreen('ONLINE', data.timeControl); startClocks();
         });
-
-        socket.on('move', (payload) => {
+        socket.on('move', (p) => {
             if (!game || gameFinished) return;
-            if (payload.senderId === socket.id) {
-                wTimeMs = payload.wTime;
-                bTimeMs = payload.bTime;
-                lastTickTime = Date.now();
-                updateClocksUI();
-                return;
+            if (p.senderId !== socket.id) {
+                const m = game.move(p.moveData);
+                if (m) lastMove = { from: m.from, to: m.to };
             }
-
-            const m = game.move(payload.moveData);
-            if (m) {
-                lastMove = { from: m.from, to: m.to };
-            }
-            wTimeMs = payload.wTime;
-            bTimeMs = payload.bTime;
-            lastTickTime = Date.now();
-            render();
-            checkBoardGameOver();
+            wTimeMs = p.wTime; bTimeMs = p.bTime; lastTickTime = Date.now();
+            render(); checkBoardGameOver();
         });
-
         socket.on('room_over', ({ winner, reason }) => {
             if (gameFinished) return;
-            let text = 'Ничья';
-            if (reason === 'timeout') {
-                text = winner === myColor ? 'Победа! У соперника закончилось время' : 'Поражение: ваше время истекло';
-            } else if (reason === 'resign') {
-                text = winner === myColor ? 'Победа! Соперник сдался' : 'Вы сдались';
-            } else if (reason === 'disconnect') {
-                text = 'Победа! Соперник покинул игру';
-            } else if (reason === 'checkmate') {
-                text = winner === myColor ? 'Победа! Вы поставили мат' : 'Поражение: вам поставили мат';
-            } else {
-                text = 'Ничья (' + reason + ')';
-            }
-            concludeMatch(winner, text);
+            const map = {
+                timeout: winner === myColor ? 'Победа по времени!' : 'Время вышло',
+                resign: winner === myColor ? 'Соперник сдался' : 'Вы сдались',
+                disconnect: 'Соперник покинул игру',
+                checkmate: winner === myColor ? 'Мат! Вы победили' : 'Мат! Вы проиграли'
+            };
+            concludeMatch(winner, map[reason] || 'Ничья');
         });
 
         function startOffline() {
-            if (typeof Chess === 'undefined') {
-                alert('Ошибка: файл chess.min.js не загружен');
-                return;
-            }
-            hd();
-            isOffline = true;
-            gameFinished = false;
-            currentRoomId = null;
-            myColor = 'w';
-            activeTimeControl = '5+0';
-            opponentInfo = { nick: 'Игрок 2 (Локально)', rating: 1500 };
-            wTimeMs = 300000;
-            bTimeMs = 300000;
-            incMs = 0;
-            lastMove = null;
-            sel = null;
-
-            setupBoardScreen('OFFLINE', '5+0');
-            startClocks();
+            if (typeof Chess === 'undefined') return alert('Ошибка: chess.min.js не найден');
+            hd(); isOffline = true; gameFinished = false; currentRoomId = null; myColor = 'w';
+            activeTimeControl = '5+0'; opponentInfo = { nick: 'Игрок 2 (Локально)', rating: 1500 };
+            wTimeMs = 300000; bTimeMs = 300000; incMs = 0; lastMove = null; sel = null;
+            setupBoardScreen('OFFLINE', '5+0'); startClocks();
         }
-
         function setupBoardScreen(modeText, tcText) {
-            game = new Chess();
-            const u = getUser();
-            const cat = getCategory(tcText);
-
+            game = new Chess(); const u = getUser(); const cat = getCategory(tcText);
             document.getElementById('topbar').style.display = 'none';
             document.getElementById('m-scr').style.display = 'none';
             document.getElementById('game-scr').style.display = 'flex';
             document.getElementById('mode-title').innerText = modeText;
             document.getElementById('tc-badge').innerText = tcText;
             document.getElementById('resign-btn').style.display = isOffline ? 'none' : 'block';
-
             document.getElementById('bot-name').innerText = u.nick;
             document.getElementById('bot-rat').innerText = Math.round(u.rating[cat]);
-
             document.getElementById('top-name').innerText = opponentInfo.nick;
             document.getElementById('top-rat').innerText = Math.round(opponentInfo.rating);
-
             render();
         }
-
         function returnToMenu() {
-            stopClocks();
-            if (currentRoomId && !gameFinished && !isOffline) {
-                socket.emit('resign', currentRoomId);
-            }
+            if (clockTimer) clearInterval(clockTimer);
+            if (currentRoomId && !gameFinished && !isOffline) socket.emit('resign', currentRoomId);
             location.reload();
         }
-
-        function resignGame() {
-            if (gameFinished || isOffline || !currentRoomId) return;
-            socket.emit('resign', currentRoomId);
-        }
+        function resignGame() { if (!gameFinished && !isOffline && currentRoomId) socket.emit('resign', currentRoomId); }
 
         function startClocks() {
-            stopClocks();
-            lastTickTime = Date.now();
-            updateClocksUI();
+            if (clockTimer) clearInterval(clockTimer);
+            lastTickTime = Date.now(); updateClocksUI();
             clockTimer = setInterval(() => {
                 if (gameFinished || !game) return;
-                const now = Date.now();
-const dt = now - lastTickTime;
-lastTickTime = now;
-if (game.turn() === 'w') {
-wTimeMs = Math.max(0, wTimeMs - dt);
-if (wTimeMs === 0 && isOffline) {
-concludeMatch('b', 'Время белых вышло — победа черных');
-}
-} else {
-bTimeMs = Math.max(0, bTimeMs - dt);
-if (bTimeMs === 0 && isOffline) {
-concludeMatch('w', 'Время черных вышло — победа белых');
-}
-}
-updateClocksUI();
-}, 200);
-}
-function stopClocks() {
-if (clockTimer) {
-clearInterval(clockTimer);
-clockTimer = null;
-}
-}
-function formatTime(ms) {
-const totalSec = Math.ceil(ms / 1000);
-const m = Math.floor(totalSec / 60);
-const s = totalSec % 60;
-return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-}
-function updateClocksUI() {
-const myTime = myColor === 'w' ? wTimeMs : bTimeMs;
-const oppTime = myColor === 'w' ? bTimeMs : wTimeMs;
-const botClock = document.getElementById('bot-clock');
-const topClock = document.getElementById('top-clock');
-const botCard = document.getElementById('bot-card');
-const topCard = document.getElementById('top-card');
-botClock.innerText = formatTime(myTime);
-topClock.innerText = formatTime(oppTime);
-const isMyTurn = game && game.turn() === myColor;
-botClock.className = 'clock-box' + (isMyTurn ? ' running' : '') + (myTime < 15000 ? ' low-time' : '');
-topClock.className = 'clock-box' + (!isMyTurn ? ' running' : '') + (oppTime < 15000 ? ' low-time' : '');
-botCard.className = 'player-card' + (isMyTurn ? ' active-turn' : '');
-topCard.className = 'player-card' + (!isMyTurn ? ' active-turn' : '');
-}
-function applyEloChange(winner) {
-const u = getUser();
-const cat = getCategory(activeTimeControl);
-const myOld = u.rating[cat];
-const oppRating = opponentInfo.rating || 1500;
-let score = 0.5;
-if (winner === myColor) {
-score = 1;
-u.w += 1;
-} else if (winner && winner !== 'draw') {
-score = 0;
-u.l += 1;
-} else {
-u.d += 1;
-}
-u.games += 1;
-const expected = 1 / (1 + Math.pow(10, (oppRating - myOld) / 400));
-let delta = Math.round(32 * (score - expected));
-if (score === 1 && delta < 1) delta = 1;
-if (score === 0 && delta > -1) delta = -1;
-u.rating[cat] = Math.max(100, myOld + delta);
-saveUser(u);
-const sign = delta >= 0 ? '+' : '';
-return ${cat.toUpperCase()}: ${Math.round(u.rating[cat])} (${sign}${delta});
-}
-function concludeMatch(winner, reasonText) {
-if (gameFinished) return;
-gameFinished = true;
-stopClocks();
-const ratingSummary = applyEloChange(winner);
-document.getElementById('res-ds').innerText = reasonText;
-document.getElementById('res-rating').innerText = ratingSummary;
-document.getElementById('res-scr').style.display = 'flex';
-}
-function render() {
-const b = document.getElementById('board');
-b.innerHTML = '';
-const pos = game.board();
-const legalTargets = new Set();
-if (sel) {
-game.moves({ square: sel, verbose: true }).forEach(m => legalTargets.add(m.to));
-}
-let rows = Array.from({ length: 8 }, (, idx) => idx);
-let cols = Array.from({ length: 8 }, (, idx) => idx);
-if (myColor === 'b') {
-rows.reverse();
-cols.reverse();
-}
-for (let r of rows) {
-for (let c of cols) {
-const s = pos[r][c];
-const id = String.fromCharCode(97 + c) + (8 - r);
-const d = document.createElement('div');
-const isSelected = sel === id;
-const isLast = lastMove && (lastMove.from === id || lastMove.to === id);
-d.className = sq ${(r + c) % 2 === 0 ? 'w-s' : 'b-s'}${isSelected ? ' sel' : ''}${isLast ? ' last-mv' : ''};
-d.dataset.id = id;
-if (game.in_check() && s && s.type === 'k' && s.color === game.turn()) {
-d.classList.add('chk');
-}
-if (s && draggingFrom !== id) {
-const img = document.createElement('img');
-img.src = pieces/${s.color}${s.type}.png;
-img.className = 'p-i';
-d.onmousedown = (e) => startDrag(e, id, img);
-d.appendChild(img);
-}
-if (legalTargets.has(id)) {
-const marker = document.createElement('div');
-marker.className = s ? 'legal-cap' : 'legal-dot';
-d.appendChild(marker);
-}
-d.onclick = () => squareClick(id);
-b.appendChild(d);
-}
-}
-renderMovesHistory();
-updateClocksUI();
-}
-function renderMovesHistory() {
-const hist = game.history();
-const box = document.getElementById('moves-list');
-let html = '';
-for (let i = 0; i < hist.length; i += 2) {
-const num = Math.floor(i / 2) + 1;
-const wMove = hist[i] || '';
-const bMove = hist[i + 1] || '';
-html += <div class="move-row"><span class="move-num">${num}.</span><span>${wMove}</span><span>${bMove}</span></div>;
-}
-box.innerHTML = html;
-box.scrollTop = box.scrollHeight;
-}
-function canControlPiece(piece) {
-if (!piece || gameFinished) return false;
-if (piece.color !== game.turn()) return false;
-if (!isOffline && game.turn() !== myColor) return false;
-return true;
-}
-function tryMakeMove(from, to) {
-const piece = game.get(from);
-if (!piece) return false;
-const targetRank = to.charAt(1);
-const isPromotion = piece.type === 'p' && ((piece.color === 'w' && targetRank === '8') || (piece.color === 'b' && targetRank === '1'));
-if (isPromotion) {
-const test = game.move({ from, to, promotion: 'q' });
-if (!test) return false;
-game.undo();
-openPromotionModal(from, to, piece.color);
-return true;
-}
-return executeMove(from, to, 'q');
-}
-function openPromotionModal(from, to, color) {
-pendingPromotion = { from, to };
-const grid = document.getElementById('promo-options');
-grid.innerHTML = '';
-['q', 'r', 'b', 'n'].forEach(type => {
-const btn = document.createElement('div');
-btn.className = 'promo-btn';
-btn.innerHTML = <img src="pieces/${color}${type}.png">;
-btn.onclick = () => {
-hd();
-if (pendingPromotion) {
-executeMove(pendingPromotion.from, pendingPromotion.to, type);
-pendingPromotion = null;
-render();
-}
-};
-grid.appendChild(btn);
-});
-document.getElementById('promo-scr').style.display = 'flex';
-}
-function executeMove(from, to, promotion) {
-const m = game.move({ from, to, promotion });
-if (!m) return false;
-sel = null;
-lastMove = { from: m.from, to: m.to };
-if (isOffline) {
-if (m.color === 'w') wTimeMs += incMs;
-else bTimeMs += incMs;
-} else if (currentRoomId) {
-socket.emit('move', {
-roomId: currentRoomId,
-moveData: { from: m.from, to: m.to, promotion }
-});
-}
-checkBoardGameOver();
-return true;
-}
-function squareClick(id) {
-if (gameFinished) return;
-const piece = game.get(id);
-if (sel === id) {
-sel = null;
-} else if (canControlPiece(piece)) {
-sel = id;
-} else if (sel) {
-const moved = tryMakeMove(sel, id);
-if (!moved) sel = null;
-}
-render();
-}
-function startDrag(e, from, img) {
-const piece = game.get(from);
-if (!canControlPiece(piece)) return;
-sel = from;
-draggingFrom = from;
-render();
-const ghost = img.cloneNode(true);
-ghost.classList.add('dragging');
-const sqSize = document.querySelector('.sq').offsetWidth;
-ghost.style.width = sqSize + 'px';
-ghost.style.height = sqSize + 'px';
-document.body.appendChild(ghost);
-const move = (m) => {
-ghost.style.left = m.clientX + 'px';
-ghost.style.top = m.clientY + 'px';
-};
-const stop = (s) => {
-document.removeEventListener('mousemove', move);
-document.removeEventListener('mouseup', stop);
-document.body.removeChild(ghost);
-draggingFrom = null;
-const t = document.elementFromPoint(s.clientX, s.clientY);
-const sqEl = t ? t.closest('.sq') : null;
-const to = sqEl ? sqEl.dataset.id : null;
-if (to && to !== from) {
-tryMakeMove(from, to);
-}
-render();
-};
-document.addEventListener('mousemove', move);
-document.addEventListener('mouseup', stop);
-move(e);
-}
-function checkBoardGameOver() {
-if (!game.game_over()) return;
-let winner = 'draw';
-let reason = 'draw';
-let text = 'Ничья';
-if (game.in_checkmate()) {
-winner = game.turn() === 'b' ? 'w' : 'b';
-reason = 'checkmate';
-text = winner === 'w' ? 'Мат! Победа белых' : 'Мат! Победа черных';
-} else if (game.in_stalemate()) {
-reason = 'stalemate';
-text = 'Ничья (пат)';
-} else if (game.in_threefold_repetition()) {
-reason = 'repetition';
-text = 'Ничья (троекратное повторение)';
-} else if (game.insufficient_material()) {
-reason = 'insufficient';
-text = 'Ничья (недостаточно материала)';
-}
-if (isOffline) {
-concludeMatch(winner, text);
-} else if (currentRoomId) {
-socket.emit('game_ended', { roomId: currentRoomId, winner, reason });
-concludeMatch(winner, text);
-}
-}
-
-
+                const now = Date.now(), dt = now - lastTickTime; lastTickTime = now;
+                if (game.turn() === 'w') { wTimeMs = Math.max(0, wTimeMs - dt); if (wTimeMs === 0 && isOffline) concludeMatch('b', 'Время белых вышло'); }
+                else { bTimeMs = Math.max(0, bTimeMs - dt); if (bTimeMs === 0 && isOffline) concludeMatch('w', 'Время черных вышло'); }
+                updateClocksUI();
+            }, 200);
+        }
+        function formatTime(ms) {
+            const s = Math.ceil(ms / 1000);
+            return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+        }
+        function updateClocksUI() {
+            const myT = myColor === 'w' ? wTimeMs : bTimeMs, oppT = myColor === 'w' ? bTimeMs : wTimeMs;
+            const myTurn = game && game.turn() === myColor;
+            document.getElementById('bot-clock').innerText = formatTime(myT);
+            document.getElementById('top-clock').innerText = formatTime(oppT);
+            document.getElementById('bot-clock').className = 'clock-box' + (myTurn ? ' running' : '') + (myT < 15000 ? ' low-time' : '');
+            document.getElementById('top-clock').className = 'clock-box' + (!myTurn ? ' running' : '') + (oppT < 15000 ? ' low-time' : '');
+            document.getElementById('bot-card').className = 'player-card' + (myTurn ? ' active-turn' : '');
+            document.getElementById('top-card').className = 'player-card' + (!myTurn ? ' active-turn' : '');
+        }
+        function concludeMatch(winner, reasonText) {
+            if (gameFinished) return;
+            gameFinished = true; if (clockTimer) clearInterval(clockTimer);
+            const u = getUser(), cat = getCategory(activeTimeControl), oldR = u.rating[cat], oppR = opponentInfo.rating || 1500;
+            let score = 0.5;
+            if (winner === myColor) { score = 1; u.w++; } else if (winner && winner !== 'draw') { score = 0; u.l++; } else { u.d++; }
+            u.games++;
+            let delta = Math.round(32 * (score - 1 / (1 + Math.pow(10, (oppR - oldR) / 400))));
+            if (score === 1 && delta < 1) delta = 1;
+            if (score === 0 && delta > -1) delta = -1;
+            u.rating[cat] = Math.max(100, oldR + delta); saveUser(u);
+            document.getElementById('res-ds').innerText = reasonText;
+            document.getElementById('res-rating').innerText = `${cat.toUpperCase()}: ${Math.round(u.rating[cat])} (${delta >= 0 ? '+' : ''}${delta})`;
+            document.getElementById('res-scr').style.display = 'flex';
+        }
+        function render() {
+            const b = document.getElementById('board'); b.innerHTML = ''; const pos = game.board();
+            const targets = new Set();
+            if (sel) game.moves({ square: sel, verbose: true }).forEach(m => targets.add(m.to));
+            let rows = Array.from({ length: 8 }, (_, i) => i), cols = Array.from({ length: 8 }, (_, i) => i);
+            if (myColor === 'b') { rows.reverse(); cols.reverse(); }
+            for (let r of rows) {
+                for (let c of cols) {
+                    const s = pos[r][c], id = String.fromCharCode(97 + c) + (8 - r), d = document.createElement('div');
+                    const isL = lastMove && (lastMove.from === id || lastMove.to === id);
+                    d.className = `sq ${(r + c) % 2 === 0 ? 'w-s' : 'b-s'}${sel === id ? ' sel' : ''}${isL ? ' last-mv' : ''}`;
+                    d.dataset.id = id;
+                    if (game.in_check() && s && s.type === 'k' && s.color === game.turn()) d.classList.add('chk');
+                    if (s && draggingFrom !== id) {
+                        const img = document.createElement('img'); img.src = `pieces/${s.color}${s.type}.png`; img.className = 'p-i';
+                        d.onmousedown = (e) => startDrag(e, id, img); d.appendChild(img);
+                    }
+                    if (targets.has(id)) { const mk = document.createElement('div'); mk.className = s ? 'legal-cap' : 'legal-dot'; d.appendChild(mk); }
+                    d.onclick = () => squareClick(id); b.appendChild(d);
+                }
+            }
+            const hist = game.history(), box = document.getElementById('moves-list'); let html = '';
+            for (let i = 0; i < hist.length; i += 2) html += `<div class="move-row"><span class="move-num">${i / 2 + 1}.</span><span>${hist[i] || ''}</span><span>${hist[i + 1] || ''}</span></div>`;
+            box.innerHTML = html; box.scrollTop = box.scrollHeight; updateClocksUI();
+        }
+        function canControl(p) { return p && !gameFinished && p.color === game.turn() && (isOffline || game.turn() === myColor); }
+        function tryMove(from, to) {
+            const p = game.get(from); if (!p) return false;
+            if (p.type === 'p' && ((p.color === 'w' && to.charAt(1) === '8') || (p.color === 'b' && to.charAt(1) === '1'))) {
+                if (!game.move({ from, to, promotion: 'q' })) return false;
+                game.undo(); pendingPromotion = { from, to };
+                const grid = document.getElementById('promo-options'); grid.innerHTML = '';
+                ['q', 'r', 'b', 'n'].forEach(t => {
+                    const btn = document.createElement('div'); btn.className = 'promo-btn'; btn.innerHTML = `<img src="pieces/${p.color}${t}.png">`;
+                    btn.onclick = () => { hd(); if (pendingPromotion) { execMove(pendingPromotion.from, pendingPromotion.to, t); pendingPromotion = null; render(); } };
+                    grid.appendChild(btn);
+                });
+                document.getElementById('promo-scr').style.display = 'flex'; return true;
+            }
+            return execMove(from, to, 'q');
+        }
+        function execMove(from, to, promotion) {
+            const m = game.move({ from, to, promotion }); if (!m) return false;
+            sel = null; lastMove = { from: m.from, to: m.to };
+            if (!isOffline && currentRoomId) socket.emit('move', { roomId: currentRoomId, moveData: { from: m.from, to: m.to, promotion } });
+            checkBoardGameOver(); return true;
+        }
+        function squareClick(id) {
+            if (gameFinished) return;
+            const p = game.get(id);
+            if (sel === id) sel = null;
+            else if (canControl(p)) sel = id;
+            else if (sel && !tryMove(sel, id)) sel = null;
+            render();
+        }
+        function startDrag(e, from, img) {
+            if (!canControl(game.get(from))) return;
+            sel = from; draggingFrom = from; render();
+            const g = img.cloneNode(true); g.classList.add('dragging');
+            const sz = document.querySelector('.sq').offsetWidth; g.style.width = sz + 'px'; g.style.height = sz + 'px';
+            document.body.appendChild(g);
+            const mv = (m) => { g.style.left = m.clientX + 'px'; g.style.top = m.clientY + 'px'; };
+            const up = (s) => {
+                document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up);
+                document.body.removeChild(g); draggingFrom = null;
+                const sqEl = document.elementFromPoint(s.clientX, s.clientY)?.closest('.sq');
+                if (sqEl && sqEl.dataset.id !== from) tryMove(from, sqEl.dataset.id);
+                render();
+            };
+            document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up); mv(e);
+        }
+        function checkBoardGameOver() {
+            if (!game.game_over()) return;
+            let w = 'draw', r = 'draw', t = 'Ничья';
+            if (game.in_checkmate()) { w = game.turn() === 'b' ? 'w' : 'b'; r = 'checkmate'; t = w === 'w' ? 'Мат! Победа белых' : 'Мат! Победа черных'; }
+            if (!isOffline && currentRoomId) socket.emit('game_ended', { roomId: currentRoomId, winner: w, reason: r });
+            concludeMatch(w, t);
+        }
+    </script>
+</body>
+</html>
