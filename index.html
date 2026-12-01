@@ -38,7 +38,6 @@
             user-select: none;
         }
 
-        /* Верхняя панель навигации в меню */
         .topbar {
             position: fixed;
             top: 0;
@@ -97,7 +96,6 @@
             border-color: #524e47;
         }
 
-        /* Главное меню */
         .menu-wrap {
             width: 100%;
             max-width: 640px;
@@ -143,7 +141,6 @@
             color: var(--text-main);
         }
 
-        /* Сетка контролей времени */
         .grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -183,7 +180,6 @@
             font-weight: 600;
         }
 
-        /* Полоса рейтингов */
         .rating-bar {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -220,7 +216,6 @@
             gap: 10px;
         }
 
-        /* Кнопки */
         .btn {
             cursor: pointer;
             border: 1px solid transparent;
@@ -262,7 +257,6 @@
             color: #fff;
         }
 
-        /* Модальные окна */
         .ovl {
             position: fixed;
             inset: 0;
@@ -364,7 +358,6 @@
             line-height: 1.9;
         }
 
-        /* Экран игры */
         #game-scr {
             display: none;
             position: fixed;
@@ -384,12 +377,13 @@
             border-radius: 8px;
             box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
         }
-#board {
-height: min(86vmin, 720px);
-width: min(86vmin, 720px);
-display: grid;
-grid-template: repeat(8, 12.5%) / repeat(8, 12.5%);
-border-radius: 4px;
+
+        #board {
+            height: min(86vmin, 720px);
+            width: min(86vmin, 720px);
+            display: grid;
+            grid-template: repeat(8, 12.5%) / repeat(8, 12.5%);
+        border-radius: 4px;
 overflow: hidden;
 position: relative;
 }
@@ -432,7 +426,6 @@ position: fixed;
 z-index: 1000;
 transform: translate(-50%, -50%);
 }
-/* Боковая панель вокруг доски */
 .game-sidebar {
 width: 310px;
 height: min(86vmin, 720px);
@@ -535,7 +528,6 @@ display: flex;
 gap: 8px;
 margin-bottom: 12px;
 }
-/* Окно выбора фигуры при превращении пешки */
 .promo-grid {
 display: grid;
 grid-template-columns: repeat(4, 1fr);
@@ -666,234 +658,275 @@ ONLINE
 05:00
 
 
-let game = null;
-let sel = null;
-let draggingFrom = null;
-let lastMove = null;
-let myColor = 'w';
-let currentRoomId = null;
-let activeTimeControl = '5+0';
-let isOffline = false;
-let gameFinished = false;
-let opponentInfo = { nick: 'Соперник', rating: 1500 };
-let wTimeMs = 300000;
-let bTimeMs = 300000;
-let incMs = 0;
-let lastTickTime = 0;
-let clockTimer = null;
-let pendingPromotion = null;
-const socket = io();
-const names = ["Storm", "Ace", "Nova", "Rex", "Shadow", "King", "Wolf", "Alpha", "Titan", "Viper"];
-function getUser() {
-let u = JSON.parse(localStorage.getItem('ir_user'));
-if (!u || !u.rating) {
-u = {
-nick: names[Math.floor(Math.random() * names.length)] + "_" + Math.floor(10 + Math.random() * 89),
-rating: { bullet: 1500, blitz: 1500, rapid: 1500 },
-games: 0,
-w: 0,
-l: 0,
-d: 0
-};
-localStorage.setItem('ir_user', JSON.stringify(u));
-}
-return u;
-}
-function saveUser(u) {
-localStorage.setItem('ir_user', JSON.stringify(u));
-refreshMenuUI();
-}
-function getCategory(tc) {
-const mins = parseInt(String(tc).split('+')[0], 10) || 5;
-if (mins <= 2) return 'bullet';
-if (mins <= 5) return 'blitz';
-return 'rapid';
-}
-function refreshMenuUI() {
-const u = getUser();
-document.getElementById('hi').innerText = u.nick;
-document.getElementById('rb').innerText = Math.round(u.rating.bullet);
-document.getElementById('rl').innerText = Math.round(u.rating.blitz);
-document.getElementById('rr').innerText = Math.round(u.rating.rapid);
-}
-window.onload = () => {
-stT(localStorage.getItem('ir_theme') || 'g');
-setBoard(localStorage.getItem('ir_board') || 'brown');
-refreshMenuUI();
-};
-// Настройки темы
-function stT(c) {
-const map = { g: ['#629924', '#72b02b'], b: ['#3692e7', '#4aa1f3'], a: ['#bf811d', '#d49228'] };
-const pair = map[c] || map.g;
-document.documentElement.style.setProperty('--accent', pair[0]);
-document.documentElement.style.setProperty('--accent-hover', pair[1]);
-localStorage.setItem('ir_theme', c);
-document.querySelectorAll('.accent-swatch').forEach(el => el.classList.remove('active'));
-const activeEl = document.getElementById('acc-' + c);
-if (activeEl) activeEl.classList.add('active');
-}
-function setBoard(t) {
-const r = document.documentElement;
-if (t === 'green') {
-r.style.setProperty('--sq-l', '#ebecd0');
-r.style.setProperty('--sq-d', '#779556');
-} else if (t === 'slate') {
-r.style.setProperty('--sq-l', '#dee3e6');
-r.style.setProperty('--sq-d', '#8ca2ad');
-} else {
-r.style.setProperty('--sq-l', '#f0d9b5');
-r.style.setProperty('--sq-d', '#b58863');
-t = 'brown';
-}
-localStorage.setItem('ir_board', t);
-document.querySelectorAll('.board-theme-btn').forEach(el => el.classList.remove('active'));
-const activeEl = document.getElementById('brd-' + t);
-if (activeEl) activeEl.classList.add('active');
-}
-function ov(id) {
-hd();
-document.getElementById(id).style.display = 'flex';
-if (id === 'p-scr') {
-const u = getUser();
-document.getElementById('nick-input').value = u.nick;
-document.getElementById('p-d').innerHTML = <b>Сыграно партий:</b> ${u.games}<br> <b>Победы / Поражения / Ничьи:</b> ${u.w} / ${u.l} / ${u.d}<br> <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;"> <b>Bullet:</b> ${Math.round(u.rating.bullet)}<br> <b>Blitz:</b> ${Math.round(u.rating.blitz)}<br> <b>Rapid:</b> ${Math.round(u.rating.rapid)};
-}
-}
-function hd() {
-document.querySelectorAll('.ovl').forEach(o => o.style.display = 'none');
-}
-function saveNick() {
-const val = document.getElementById('nick-input').value.trim();
-if (!val) return;
-const u = getUser();
-u.nick = val.slice(0, 18);
-saveUser(u);
-ov('p-scr');
-}
-// Поиск онлайн-игры
-function startSearch(timeControl) {
-const u = getUser();
-const cat = getCategory(timeControl);
-activeTimeControl = timeControl;
-socket.emit('find_game', {
-timeControl,
-nick: u.nick,
-rating: u.rating[cat]
-});
-document.getElementById('search-status').innerText = Поиск соперника в режиме ${timeControl}...;
-ov('wait-scr');
-}
-function cancelSearch() {
-socket.emit('cancel_search');
-hd();
-}
-socket.on('game_started', (data) => {
-hd();
-isOffline = false;
-gameFinished = false;
-currentRoomId = data.roomId;
-myColor = data.color; // 'w' или 'b'
-activeTimeControl = data.timeControl;
-opponentInfo = data.opponent || { nick: 'Соперник', rating: 1500 };
-wTimeMs = data.initialMs;
-bTimeMs = data.initialMs;
-incMs = data.incMs;
-lastMove = null;
-sel = null;
-setupBoardScreen('ONLINE', data.timeControl);
-startClocks();
-});
-socket.on('move', (payload) => {
-if (!game || gameFinished) return;
-if (payload.senderId === socket.id) {
-wTimeMs = payload.wTime;
-bTimeMs = payload.bTime;
-lastTickTime = Date.now();
-updateClocksUI();
-return;
-}
-const m = game.move(payload.moveData);
-if (m) {
-lastMove = { from: m.from, to: m.to };
-}
-wTimeMs = payload.wTime;
-bTimeMs = payload.bTime;
-lastTickTime = Date.now();
-render();
-checkBoardGameOver();
-});
-socket.on('room_over', ({ winner, reason }) => {
-if (gameFinished) return;
-let text = 'Ничья';
-if (reason === 'timeout') {
-text = winner === myColor ? 'Победа! У соперника закончилось время' : 'Поражение: ваше время истекло';
-} else if (reason === 'resign') {
-text = winner === myColor ? 'Победа! Соперник сдался' : 'Вы сдались';
-} else if (reason === 'disconnect') {
-text = 'Победа! Соперник покинул игру';
-} else if (reason === 'checkmate') {
-text = winner === myColor ? 'Победа! Вы поставили мат' : 'Поражение: вам поставили мат';
-} else {
-text = 'Ничья (' + reason + ')';
-}
-concludeMatch(winner, text);
-});
-// Локальная игра
-function startOffline() {
-if (typeof Chess === 'undefined') {
-alert('Ошибка: файл chess.min.js не загружен');
-return;
-}
-hd();
-isOffline = true;
-gameFinished = false;
-currentRoomId = null;
-myColor = 'w';
-activeTimeControl = '5+0';
-opponentInfo = { nick: 'Игрок 2 (Локально)', rating: 1500 };
-wTimeMs = 300000;
-bTimeMs = 300000;
-incMs = 0;
-lastMove = null;
-sel = null;
-setupBoardScreen('OFFLINE', '5+0');
-startClocks();
-}
-function setupBoardScreen(modeText, tcText) {
-game = new Chess();
-const u = getUser();
-const cat = getCategory(tcText);
-document.getElementById('topbar').style.display = 'none';
-document.getElementById('m-scr').style.display = 'none';
-document.getElementById('game-scr').style.display = 'flex';
-document.getElementById('mode-title').innerText = modeText;
-document.getElementById('tc-badge').innerText = tcText;
-document.getElementById('resign-btn').style.display = isOffline ? 'none' : 'block';
-document.getElementById('bot-name').innerText = u.nick;
-document.getElementById('bot-rat').innerText = Math.round(u.rating[cat]);
-document.getElementById('top-name').innerText = opponentInfo.nick;
-document.getElementById('top-rat').innerText = Math.round(opponentInfo.rating);
-render();
-}
-function returnToMenu() {
-stopClocks();
-if (currentRoomId && !gameFinished && !isOffline) {
-socket.emit('resign', currentRoomId);
-}
-location.reload();
-}
-function resignGame() {
-if (gameFinished || isOffline || !currentRoomId) return;
-socket.emit('resign', currentRoomId);
-}
-// Часы
-function startClocks() {
-stopClocks();
-lastTickTime = Date.now();
-updateClocksUI();
-clockTimer = setInterval(() => {
-if (gameFinished || !game) return;
-const now = Date.now();
+
+---
+
+### Часть 2 из 2 — конец `index.html` (вставь сразу после первой части)
+
+```html
+    <script>
+        let game = null;
+        let sel = null;
+        let draggingFrom = null;
+        let lastMove = null;
+        let myColor = 'w';
+        let currentRoomId = null;
+        let activeTimeControl = '5+0';
+        let isOffline = false;
+        let gameFinished = false;
+
+        let opponentInfo = { nick: 'Соперник', rating: 1500 };
+        let wTimeMs = 300000;
+        let bTimeMs = 300000;
+        let incMs = 0;
+        let lastTickTime = 0;
+        let clockTimer = null;
+        let pendingPromotion = null;
+
+        const socket = io();
+        const names = ["Storm", "Ace", "Nova", "Rex", "Shadow", "King", "Wolf", "Alpha", "Titan", "Viper"];
+
+        function getUser() {
+            let u = JSON.parse(localStorage.getItem('ir_user'));
+            if (!u || !u.rating) {
+                u = {
+                    nick: names[Math.floor(Math.random() * names.length)] + "_" + Math.floor(10 + Math.random() * 89),
+                    rating: { bullet: 1500, blitz: 1500, rapid: 1500 },
+                    games: 0,
+                    w: 0,
+                    l: 0,
+                    d: 0
+                };
+                localStorage.setItem('ir_user', JSON.stringify(u));
+            }
+            return u;
+        }
+
+        function saveUser(u) {
+            localStorage.setItem('ir_user', JSON.stringify(u));
+            refreshMenuUI();
+        }
+
+        function getCategory(tc) {
+            const [mStr] = String(tc || '5+0').split('+');
+            const mins = parseInt(mStr, 10) || 5;
+            if (mins <= 2) return 'bullet';
+            if (mins <= 5) return 'blitz';
+            return 'rapid';
+        }
+
+        function refreshMenuUI() {
+            const u = getUser();
+            document.getElementById('hi').innerText = u.nick;
+            document.getElementById('rb').innerText = Math.round(u.rating.bullet);
+            document.getElementById('rl').innerText = Math.round(u.rating.blitz);
+            document.getElementById('rr').innerText = Math.round(u.rating.rapid);
+        }
+
+        window.onload = () => {
+            stT(localStorage.getItem('ir_theme') || 'g');
+            setBoard(localStorage.getItem('ir_board') || 'brown');
+            refreshMenuUI();
+        };
+
+        function stT(c) {
+            const map = { g: ['#629924', '#72b02b'], b: ['#3692e7', '#4aa1f3'], a: ['#bf811d', '#d49228'] };
+            const [mainColor, hoverColor] = map[c] || map.g;
+            document.documentElement.style.setProperty('--accent', mainColor);
+            document.documentElement.style.setProperty('--accent-hover', hoverColor);
+            localStorage.setItem('ir_theme', c);
+            document.querySelectorAll('.accent-swatch').forEach(el => el.classList.remove('active'));
+            const activeEl = document.getElementById('acc-' + c);
+            if (activeEl) activeEl.classList.add('active');
+        }
+
+        function setBoard(t) {
+            const r = document.documentElement;
+            if (t === 'green') {
+                r.style.setProperty('--sq-l', '#ebecd0');
+                r.style.setProperty('--sq-d', '#779556');
+            } else if (t === 'slate') {
+                r.style.setProperty('--sq-l', '#dee3e6');
+                r.style.setProperty('--sq-d', '#8ca2ad');
+            } else {
+                r.style.setProperty('--sq-l', '#f0d9b5');
+                r.style.setProperty('--sq-d', '#b58863');
+                t = 'brown';
+            }
+            localStorage.setItem('ir_board', t);
+            document.querySelectorAll('.board-theme-btn').forEach(el => el.classList.remove('active'));
+            const activeEl = document.getElementById('brd-' + t);
+            if (activeEl) activeEl.classList.add('active');
+        }
+
+        function ov(id) {
+            hd();
+            document.getElementById(id).style.display = 'flex';
+            if (id === 'p-scr') {
+                const u = getUser();
+                document.getElementById('nick-input').value = u.nick;
+                document.getElementById('p-d').innerHTML = `
+                    <b>Сыграно партий:</b> ${u.games}<br>
+                    <b>Победы / Поражения / Ничьи:</b> ${u.w} / ${u.l} / ${u.d}<br>
+                    <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;">
+                    <b>Bullet:</b> ${Math.round(u.rating.bullet)}<br>
+                    <b>Blitz:</b> ${Math.round(u.rating.blitz)}<br>
+                    <b>Rapid:</b> ${Math.round(u.rating.rapid)}
+                `;
+            }
+        }
+
+        function hd() {
+            document.querySelectorAll('.ovl').forEach(o => o.style.display = 'none');
+        }
+
+        function saveNick() {
+            const val = document.getElementById('nick-input').value.trim();
+            if (!val) return;
+            const u = getUser();
+            u.nick = val.slice(0, 18);
+            saveUser(u);
+            ov('p-scr');
+        }
+
+        function startSearch(timeControl) {
+            const u = getUser();
+            const cat = getCategory(timeControl);
+            activeTimeControl = timeControl;
+            socket.emit('find_game', {
+                timeControl,
+                nick: u.nick,
+                rating: u.rating[cat]
+            });
+            document.getElementById('search-status').innerText = `Поиск соперника в режиме ${timeControl}...`;
+            ov('wait-scr');
+        }
+
+        function cancelSearch() {
+            socket.emit('cancel_search');
+            hd();
+        }
+
+        socket.on('game_started', (data) => {
+            hd();
+            isOffline = false;
+            gameFinished = false;
+            currentRoomId = data.roomId;
+            myColor = data.color;
+            activeTimeControl = data.timeControl;
+            opponentInfo = data.opponent || { nick: 'Соперник', rating: 1500 };
+
+            wTimeMs = data.initialMs;
+            bTimeMs = data.initialMs;
+            incMs = data.incMs;
+            lastMove = null;
+            sel = null;
+
+            setupBoardScreen('ONLINE', data.timeControl);
+            startClocks();
+        });
+
+        socket.on('move', (payload) => {
+            if (!game || gameFinished) return;
+            if (payload.senderId === socket.id) {
+                wTimeMs = payload.wTime;
+                bTimeMs = payload.bTime;
+                lastTickTime = Date.now();
+                updateClocksUI();
+                return;
+            }
+
+            const m = game.move(payload.moveData);
+            if (m) {
+                lastMove = { from: m.from, to: m.to };
+            }
+            wTimeMs = payload.wTime;
+            bTimeMs = payload.bTime;
+            lastTickTime = Date.now();
+            render();
+            checkBoardGameOver();
+        });
+
+        socket.on('room_over', ({ winner, reason }) => {
+            if (gameFinished) return;
+            let text = 'Ничья';
+            if (reason === 'timeout') {
+                text = winner === myColor ? 'Победа! У соперника закончилось время' : 'Поражение: ваше время истекло';
+            } else if (reason === 'resign') {
+                text = winner === myColor ? 'Победа! Соперник сдался' : 'Вы сдались';
+            } else if (reason === 'disconnect') {
+                text = 'Победа! Соперник покинул игру';
+            } else if (reason === 'checkmate') {
+                text = winner === myColor ? 'Победа! Вы поставили мат' : 'Поражение: вам поставили мат';
+            } else {
+                text = 'Ничья (' + reason + ')';
+            }
+            concludeMatch(winner, text);
+        });
+
+        function startOffline() {
+            if (typeof Chess === 'undefined') {
+                alert('Ошибка: файл chess.min.js не загружен');
+                return;
+            }
+            hd();
+            isOffline = true;
+            gameFinished = false;
+            currentRoomId = null;
+            myColor = 'w';
+            activeTimeControl = '5+0';
+            opponentInfo = { nick: 'Игрок 2 (Локально)', rating: 1500 };
+            wTimeMs = 300000;
+            bTimeMs = 300000;
+            incMs = 0;
+            lastMove = null;
+            sel = null;
+
+            setupBoardScreen('OFFLINE', '5+0');
+            startClocks();
+        }
+
+        function setupBoardScreen(modeText, tcText) {
+            game = new Chess();
+            const u = getUser();
+            const cat = getCategory(tcText);
+
+            document.getElementById('topbar').style.display = 'none';
+            document.getElementById('m-scr').style.display = 'none';
+            document.getElementById('game-scr').style.display = 'flex';
+            document.getElementById('mode-title').innerText = modeText;
+            document.getElementById('tc-badge').innerText = tcText;
+            document.getElementById('resign-btn').style.display = isOffline ? 'none' : 'block';
+
+            document.getElementById('bot-name').innerText = u.nick;
+            document.getElementById('bot-rat').innerText = Math.round(u.rating[cat]);
+
+            document.getElementById('top-name').innerText = opponentInfo.nick;
+            document.getElementById('top-rat').innerText = Math.round(opponentInfo.rating);
+
+            render();
+        }
+
+        function returnToMenu() {
+            stopClocks();
+            if (currentRoomId && !gameFinished && !isOffline) {
+                socket.emit('resign', currentRoomId);
+            }
+            location.reload();
+        }
+
+        function resignGame() {
+            if (gameFinished || isOffline || !currentRoomId) return;
+            socket.emit('resign', currentRoomId);
+        }
+
+        function startClocks() {
+            stopClocks();
+            lastTickTime = Date.now();
+            updateClocksUI();
+            clockTimer = setInterval(() => {
+                if (gameFinished || !game) return;
+                const now = Date.now();
 const dt = now - lastTickTime;
 lastTickTime = now;
 if (game.turn() === 'w') {
@@ -937,7 +970,6 @@ topClock.className = 'clock-box' + (!isMyTurn ? ' running' : '') + (oppTime < 15
 botCard.className = 'player-card' + (isMyTurn ? ' active-turn' : '');
 topCard.className = 'player-card' + (!isMyTurn ? ' active-turn' : '');
 }
-// Расчет и сохранение рейтинга Эло
 function applyEloChange(winner) {
 const u = getUser();
 const cat = getCategory(activeTimeControl);
@@ -972,7 +1004,6 @@ document.getElementById('res-ds').innerText = reasonText;
 document.getElementById('res-rating').innerText = ratingSummary;
 document.getElementById('res-scr').style.display = 'flex';
 }
-// Отрисовка доски и истории ходов
 function render() {
 const b = document.getElementById('board');
 b.innerHTML = '';
@@ -981,8 +1012,8 @@ const legalTargets = new Set();
 if (sel) {
 game.moves({ square: sel, verbose: true }).forEach(m => legalTargets.add(m.to));
 }
-let rows =;
-let cols =;
+let rows = Array.from({ length: 8 }, (, idx) => idx);
+let cols = Array.from({ length: 8 }, (, idx) => idx);
 if (myColor === 'b') {
 rows.reverse();
 cols.reverse();
@@ -1040,7 +1071,8 @@ return true;
 function tryMakeMove(from, to) {
 const piece = game.get(from);
 if (!piece) return false;
-const isPromotion = piece.type === 'p' && ((piece.color === 'w' && to[1] === '8') || (piece.color === 'b' && to[1] === '1'));
+const targetRank = to.charAt(1);
+const isPromotion = piece.type === 'p' && ((piece.color === 'w' && targetRank === '8') || (piece.color === 'b' && targetRank === '1'));
 if (isPromotion) {
 const test = game.move({ from, to, promotion: 'q' });
 if (!test) return false;
@@ -1159,4 +1191,5 @@ socket.emit('game_ended', { roomId: currentRoomId, winner, reason });
 concludeMatch(winner, text);
 }
 }
+
 
