@@ -132,6 +132,42 @@
         .online-dot {
             width: 8px; height: 8px; border-radius: 50%; background: #4caf50;
         }
+                .board-wrap { display: flex; align-items: stretch; gap: 10px; }
+        .eval-bar {
+            width: 24px; background: #262421; border: 1px solid var(--border); border-radius: 5px;
+            position: relative; overflow: hidden; display: none; flex-direction: column; justify-content: flex-end;
+        }
+        .eval-fill { width: 100%; height: 50%; background: #eceae6; transition: height 0.35s ease; }
+        .eval-score {
+            position: absolute; width: 100%; text-align: center; font-size: 9px; font-weight: 800;
+            font-family: monospace; z-index: 2; padding: 4px 0; color: #8c877e; top: 2px;
+        }
+        .arrow-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15; }
+        .move-badge {
+            position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; border-radius: 50%;
+            font-size: 11px; font-weight: 900; color: #fff; display: flex; align-items: center;
+            justify-content: center; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.75); border: 1.5px solid #161512;
+        }
+        .sf-panel {
+            display: none; flex-direction: column; gap: 6px; background: var(--bg-main);
+            border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px;
+        }
+        .sf-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-muted); font-weight: 700; }
+        .sf-verdict { font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 5px; background: var(--bg-card); display: none; }
+        .sf-lines { display: flex; flex-direction: column; gap: 4px; font-family: monospace; font-size: 11px; }
+        .sf-line { display: flex; gap: 6px; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); }
+        .sf-tag { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); padding: 1px 5px; border-radius: 4px; font-weight: 800; min-width: 44px; text-align: center; }
+        .analysis-nav { display: none; gap: 6px; margin-bottom: 10px; }
+        .analysis-nav .btn { flex: 1; padding: 8px 4px; font-size: 13px; }
+        .mv-cell { cursor: pointer; padding: 2px 5px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; }
+        .mv-cell:hover { background: var(--bg-card); }
+        .mv-active { background: var(--bg-card-hover) !important; outline: 1px solid var(--accent); font-weight: 700; }
+        .mv-dot { font-size: 10px; font-weight: 900; padding: 0 4px; border-radius: 3px; color: #fff; }
+        .res-analysis-card {
+            background: var(--bg-main); border: 1px solid var(--border); border-radius: 10px;
+            padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        }
+
     </style>
 </head>
 <body>
@@ -240,13 +276,28 @@
         <div class="modal" style="text-align:center;">
             <h2>Партия завершена</h2>
             <p id="res-ds" style="font-size:18px; font-weight:700; margin: 14px 0 6px;"></p>
-            <p id="res-rating" style="font-size:15px; color:var(--text-muted); margin: 0 0 22px;"></p>
-            <button class="btn btn-primary" style="width:100%" onclick="returnToMenu()">В главное меню</button>
+            <p id="res-rating" style="font-size:15px; color:var(--text-muted); margin: 0 0 18px;"></p>
+            <div class="res-analysis-card">
+                <div>
+                    <div style="font-size:13px; font-weight:700; color:var(--text-main);">Разбор партии</div>
+                    <div style="font-size:11px; color:var(--text-muted);">Stockfish • 3 линии • Оценка ходов</div>
+                </div>
+                <button class="btn btn-primary" style="padding:10px 14px;" onclick="startAnalysis()">Анализ</button>
+            </div>
+            <button class="btn btn-secondary" style="width:100%" onclick="returnToMenu()">В главное меню</button>
         </div>
     </div>
 
     <div id="game-scr">
-        <div class="board-frame"><div id="board"></div></div>
+        <div class="board-frame">
+            <div class="board-wrap">
+                <div class="eval-bar" id="eval-bar">
+                    <div class="eval-score" id="eval-score">0.0</div>
+                    <div class="eval-fill" id="eval-fill"></div>
+                </div>
+                <div id="board"></div>
+            </div>
+        </div>
         <div class="game-sidebar">
             <div class="player-card" id="top-card">
                 <div><span class="p-name" id="top-name">Соперник</span><span class="p-rat" id="top-rat">1500</span></div>
@@ -255,6 +306,20 @@
             <div class="moves-panel">
                 <div class="moves-head"><span id="mode-title">ONLINE</span><span id="tc-badge">5+0</span></div>
                 <div class="moves-list" id="moves-list"></div>
+            </div>
+            <div class="sf-panel" id="sf-panel">
+                <div class="sf-head">
+                    <span id="sf-status">Stockfish готов</span>
+                    <button class="btn btn-primary" id="full-scan-btn" style="padding:3px 8px; font-size:11px;" onclick="runFullReview()">Обзор всех ходов</button>
+                </div>
+                <div class="sf-verdict" id="sf-verdict"></div>
+                <div class="sf-lines" id="sf-lines"></div>
+            </div>
+            <div class="analysis-nav" id="analysis-nav">
+                <button class="btn btn-secondary" onclick="goToMove(0)">|&lt;</button>
+                <button class="btn btn-secondary" onclick="goToMove(analysisStep - 1)">&lt;</button>
+                <button class="btn btn-secondary" onclick="goToMove(analysisStep + 1)">&gt;</button>
+                <button class="btn btn-secondary" onclick="goToMove(analysisMoves.length)">&gt;|</button>
             </div>
             <div class="sidebar-controls">
                 <button class="btn btn-danger" style="flex:1" id="resign-btn" onclick="resignGame()">Сдаться</button>
@@ -463,6 +528,7 @@
             document.getElementById('res-ds').innerText = reasonText;
             document.getElementById('res-rating').innerText = `${cat.toUpperCase()}: ${Math.round(u.rating[cat])} (${delta >= 0 ? '+' : ''}${delta})`;
             document.getElementById('res-scr').style.display = 'flex';
+            analysisMoves = game.history({ verbose: true });
         }
         function render() {
             const b = document.getElementById('board'); b.innerHTML = ''; const pos = game.board();
@@ -482,12 +548,31 @@
                         d.onmousedown = (e) => startDrag(e, id, img); d.appendChild(img);
                     }
                     if (targets.has(id)) { const mk = document.createElement('div'); mk.className = s ? 'legal-cap' : 'legal-dot'; d.appendChild(mk); }
+                     if (isAnalysis && lastMove && lastMove.to === id && moveMarks[analysisStep]) {
+                        const mk = moveMarks[analysisStep];
+                        const bdg = document.createElement('div');
+                        bdg.className = 'move-badge';
+                        bdg.style.background = mk.color;
+                        bdg.innerText = mk.icon;
+                        d.appendChild(bdg);
+                    }
                     d.onclick = () => squareClick(id); b.appendChild(d);
                 }
             }
-            const hist = game.history(), box = document.getElementById('moves-list'); let html = '';
-            for (let i = 0; i < hist.length; i += 2) html += `<div class="move-row"><span class="move-num">${i / 2 + 1}.</span><span>${hist[i] || ''}</span><span>${hist[i + 1] || ''}</span></div>`;
-            box.innerHTML = html; box.scrollTop = box.scrollHeight; updateClocksUI();
+            if (isAnalysis && bestArrow) drawBestArrow(b, bestArrow);
+            const hist = isAnalysis ? analysisMoves.map(m => m.san) : game.history();
+            const box = document.getElementById('moves-list'); let html = '';
+            for (let i = 0; i < hist.length; i += 2) {
+                const m1 = moveMarks[i + 1], m2 = moveMarks[i + 2];
+                const tag1 = m1 ? `<span class="mv-dot" style="background:${m1.color}">${m1.icon}</span>` : '';
+                const tag2 = m2 ? `<span class="mv-dot" style="background:${m2.color}">${m2.icon}</span>` : '';
+                const c1 = isAnalysis && analysisStep === i + 1 ? 'mv-cell mv-active' : 'mv-cell';
+                const c2 = isAnalysis && analysisStep === i + 2 ? 'mv-cell mv-active' : 'mv-cell';
+                const clk1 = isAnalysis ? `onclick="goToMove(${i + 1})"` : '';
+                const clk2 = isAnalysis && hist[i + 1] ? `onclick="goToMove(${i + 2})"` : '';
+                html += `<div class="move-row"><span class="move-num">${i / 2 + 1}.</span><span class="${c1}" ${clk1}>${hist[i] || ''}${tag1}</span><span class="${c2}" ${clk2}>${hist[i + 1] || ''}${tag2}</span></div>`;
+            }
+            box.innerHTML = html; if (!isAnalysis) box.scrollTop = box.scrollHeight; updateClocksUI();
         }
         function canControl(p) { return p && !gameFinished && p.color === game.turn() && (isOffline || game.turn() === myColor); }
         function tryMove(from, to) {
@@ -543,6 +628,236 @@
             if (!isOffline && currentRoomId) socket.emit('game_ended', { roomId: currentRoomId, winner: w, reason: r });
             concludeMatch(w, t);
         }
+        let isAnalysis = false, analysisMoves = [], analysisStep = 0;
+        let sfWorker = null, sfReady = false, sfLinesData = {}, bestArrow = null, moveMarks = {}, isFullReview = false;
+
+        const BADGES = {
+            brilliant: { icon: '✦', label: 'Гениальный ход', color: '#1baca6' },
+            great:     { icon: '!', label: 'Отличный ход', color: '#4c94e0' },
+            best:      { icon: '★', label: 'Лучший ход', color: '#629924' },
+            good:      { icon: '✓', label: 'Хороший ход', color: '#86a646' },
+            inacc:     { icon: '?!', label: 'Неточность', color: '#e6a822' },
+            mistake:   { icon: '?', label: 'Ошибка', color: '#e07a24' },
+            blunder:   { icon: '??', label: 'Зевок', color: '#c33c3c' }
+        };
+
+        async function initStockfish() {
+            if (sfWorker) return;
+            document.getElementById('sf-status').innerText = 'Загрузка Stockfish...';
+            try {
+                const res = await fetch('https://cloudflare.com');
+                const code = await res.text();
+                const blob = new Blob([code], { type: 'application/javascript' });
+                sfWorker = new Worker(URL.createObjectURL(blob));
+                sfWorker.onmessage = (e) => handleSfMessage(String(e.data));
+                sfWorker.postMessage('uci');
+                sfWorker.postMessage('setoption name MultiPV value 3');
+                sfWorker.postMessage('isready');
+            } catch (err) {
+                document.getElementById('sf-status').innerText = 'Ошибка загрузки движка';
+            }
+        }
+
+        function startAnalysis() {
+            hd(); isAnalysis = true; sel = null; moveMarks = {}; bestArrow = null;
+            document.getElementById('mode-title').innerText = 'STOCKFISH';
+            document.getElementById('resign-btn').style.display = 'none';
+            document.getElementById('eval-bar').style.display = 'flex';
+            document.getElementById('sf-panel').style.display = 'flex';
+            document.getElementById('analysis-nav').style.display = 'flex';
+            initStockfish();
+            goToMove(analysisMoves.length);
+        }
+
+        function goToMove(step) {
+            if (!isAnalysis || isFullReview) return;
+            analysisStep = Math.max(0, Math.min(analysisMoves.length, step));
+            game = new Chess(); lastMove = null; bestArrow = null; sfLinesData = {};
+            for (let i = 0; i < analysisStep; i++) {
+                const m = game.move(analysisMoves[i]);
+                if (m) lastMove = { from: m.from, to: m.to };
+            }
+            updateVerdictBox();
+            render();
+            analyzePosition(game.fen(), 15);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!isAnalysis || isFullReview) return;
+            if (e.key === 'ArrowLeft') goToMove(analysisStep - 1);
+            if (e.key === 'ArrowRight') goToMove(analysisStep + 1);
+        });
+
+        function analyzePosition(fen, depth) {
+            if (!sfWorker) { setTimeout(() => analyzePosition(fen, depth), 300); return; }
+            if (game.game_over()) {
+                document.getElementById('sf-status').innerText = 'Партия окончена';
+                document.getElementById('sf-lines').innerHTML = '';
+                const wWin = game.in_checkmate() ? (game.turn() === 'b' ? 1 : -1) : 0;
+                updateEvalBar(wWin * 10000, true);
+                return;
+            }
+            sfLinesData = {};
+            document.getElementById('sf-status').innerText = `Stockfish думает (глубина ${depth})...`;
+            sfWorker.postMessage('stop');
+            sfWorker.postMessage('position fen ' + fen);
+            sfWorker.postMessage('go depth ' + depth);
+        }
+
+        function handleSfMessage(line) {
+            if (line === 'readyok') { sfReady = true; return; }
+            if (isFullReview) return;
+            if (line.startsWith('info ') && line.includes(' pv ') && line.includes(' score ')) {
+                const dMatch = line.match(/depth (\d+)/);
+                const mpvMatch = line.match(/multipv (\d+)/);
+                const cpMatch = line.match(/score cp (-?\d+)/);
+                const mateMatch = line.match(/score mate (-?\d+)/);
+                const pvMatch = line.match(/ pv (.+)$/);
+                if (!pvMatch) return;
+
+                const depth = dMatch ? parseInt(dMatch.at(1), 10) : 1;
+                const pvIdx = mpvMatch ? parseInt(mpvMatch.at(1), 10) : 1;
+                const turnMult = game.turn() === 'w' ? 1 : -1;
+                let scoreCp = 0, isMate = false, mateVal = 0;
+
+                if (mateMatch) {
+                    isMate = true;
+                    mateVal = parseInt(mateMatch.at(1), 10) * turnMult;
+                    scoreCp = mateVal > 0 ? 10000 - Math.abs(mateVal) : -10000 + Math.abs(mateVal);
+                } else if (cpMatch) {
+                    scoreCp = parseInt(cpMatch.at(1), 10) * turnMult;
+                }
+
+                const uciMoves = pvMatch.at(1).trim().split(' ');
+                sfLinesData[pvIdx] = { depth, scoreCp, isMate, mateVal, uciMoves };
+                document.getElementById('sf-status').innerText = `Stockfish • глубина ${depth}`;
+
+                if (pvIdx === 1) {
+                    updateEvalBar(scoreCp, isMate, mateVal);
+                    const firstUci = uciMoves.at(0);
+                    if (firstUci && firstUci.length >= 4) {
+                        const newArrow = { from: firstUci.slice(0, 2), to: firstUci.slice(2, 4) };
+                        if (!bestArrow || bestArrow.from !== newArrow.from || bestArrow.to !== newArrow.to) {
+                            bestArrow = newArrow;
+                            render();
+                        }
+                    }
+                }
+                renderSfLines();
+            }
+        }
+
+        function formatScore(cp, isMate, mateVal) {
+            if (isMate) return (mateVal > 0 ? '+M' : '-M') + Math.abs(mateVal);
+            const val = (cp / 100).toFixed(1);
+            return (cp > 0 ? '+' : '') + val;
+        }
+
+        function updateEvalBar(cp, isMate, mateVal = 0) {
+            const scEl = document.getElementById('eval-score');
+            const fillEl = document.getElementById('eval-fill');
+            scEl.innerText = formatScore(cp, isMate, mateVal);
+            let pct = isMate ? (cp > 0 ? 96 : 4) : Math.max(5, Math.min(95, 50 + (cp / 100) * 6));
+            fillEl.style.height = (myColor === 'b' ? 100 - pct : pct) + '%';
+        }
+
+        function renderSfLines() {
+            const box = document.getElementById('sf-lines');
+            let html = '';
+            for (let i = 1; i <= 3; i++) {
+                const ln = sfLinesData[i];
+                if (!ln) continue;
+                const tmp = new Chess(game.fen());
+                const sanList = [];
+                for (let u of ln.uciMoves.slice(0, 6)) {
+                    const m = tmp.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u.charAt(4) || 'q' });
+                    if (!m) break;
+                    sanList.push(m.san);
+                }
+                const scStr = formatScore(ln.scoreCp, ln.isMate, ln.mateVal);
+                html += `<div class="sf-line"><span class="sf-tag">${i}. ${scStr}</span><span>${sanList.join(' ')}</span></div>`;
+            }
+            box.innerHTML = html;
+        }
+
+        function drawBestArrow(boardEl, arrow) {
+            const getCoords = (sq) => {
+                let c = sq.charCodeAt(0) - 97, r = 8 - parseInt(sq.charAt(1), 10);
+                if (myColor === 'b') { c = 7 - c; r = 7 - r; }
+                return { x: c * 12.5 + 6.25, y: r * 12.5 + 6.25 };
+            };
+            const p1 = getCoords(arrow.from), p2 = getCoords(arrow.to);
+            const svg = document.createElementNS('http://w3.org', 'svg');
+            svg.setAttribute('viewBox', '0 0 100 100');
+            svg.setAttribute('class', 'arrow-layer');
+            svg.innerHTML = `<defs><marker id="ah" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(98, 153, 36, 0.88)"/></marker></defs><line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="rgba(98, 153, 36, 0.88)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#ah)"/>`;
+            boardEl.appendChild(svg);
+        }
+
+        function updateVerdictBox() {
+            const vBox = document.getElementById('sf-verdict');
+            const mk = moveMarks[analysisStep];
+            if (!mk || analysisStep === 0) { vBox.style.display = 'none'; return; }
+            const mvSan = analysisMoves[analysisStep - 1].san;
+            vBox.style.display = 'block';
+            vBox.style.color = mk.color;
+            vBox.innerText = `${mk.icon} ${mvSan} — ${mk.label}`;
+        }
+
+        async function runFullReview() {
+            if (!sfWorker || isFullReview || analysisMoves.length === 0) return;
+            isFullReview = true;
+            const btn = document.getElementById('full-scan-btn');
+            btn.disabled = true;
+
+            const evalPos = (fen) => new Promise((resolve) => {
+                let bestCp = 0, bestUci = '';
+                const turnMult = fen.split(' ').at(1) === 'w' ? 1 : -1;
+                const onMsg = (e) => {
+                    const s = String(e.data);
+                    if (s.includes('multipv 1') && s.includes(' score ')) {
+                        const cp = s.match(/score cp (-?\d+)/);
+                        const mt = s.match(/score mate (-?\d+)/);
+                        const pv = s.match(/ pv (\S+)/);
+                        if (mt) bestCp = (parseInt(mt.at(1), 10) * turnMult > 0 ? 1500 : -1500);
+                        else if (cp) bestCp = parseInt(cp.at(1), 10) * turnMult;
+                        if (pv) bestUci = pv.at(1);
+                    }
+                    if (s.startsWith('bestmove')) {
+sfWorker.removeEventListener('message', onMsg);
+resolve({ cp: bestCp, bestUci });
+}
+};
+sfWorker.addEventListener('message', onMsg);
+sfWorker.postMessage('stop');
+sfWorker.postMessage('position fen ' + fen);
+sfWorker.postMessage('go depth 11');
+});
+const sim = new Chess();
+let prev = await evalPos(sim.fen());
+for (let i = 0; i < analysisMoves.length; i++) {
+document.getElementById('sf-status').innerText = Обзор: ход ${i + 1} из ${analysisMoves.length}...;
+const mv = analysisMoves[i];
+const uciPlayed = mv.from + mv.to + (mv.promotion || '');
+const isWhiteMove = mv.color === 'w';
+sim.move(mv);
+const curr = sim.in_checkmate() ? { cp: isWhiteMove ? 1500 : -1500, bestUci: '' } : await evalPos(sim.fen());
+const loss = isWhiteMove ? (prev.cp - curr.cp) : (curr.cp - prev.cp);
+let badge = BADGES.good;
+if (uciPlayed === prev.bestUci || loss <= 15) {
+badge = (mv.captured && loss <= 0 && Math.abs(curr.cp) > 150) ? BADGES.brilliant : (loss < -60 ? BADGES.great : BADGES.best);
+} else if (loss <= 60) badge = BADGES.good;
+else if (loss <= 130) badge = BADGES.inacc;
+else if (loss <= 260) badge = BADGES.mistake;
+else badge = BADGES.blunder;
+moveMarks[i + 1] = badge;
+prev = curr;
+}
+isFullReview = false;
+btn.disabled = false;
+btn.innerText = 'Готово ✓';
+goToMove(analysisStep);
+}
     </script>
 </body>
 </html>
