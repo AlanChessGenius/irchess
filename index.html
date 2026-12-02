@@ -2065,7 +2065,173 @@ function fixDoubleColonsInClocks() {
     });
 }
 
-setInterval(fixDoubleColonsInClocks, 200);
+    function ensureUserSettingsView() {
+    if (document.getElementById('set-user-view')) return;
+    const setOvl = document.getElementById('set-ovl');
+    const modal = setOvl ? setOvl.querySelector('.modal') : null;
+    if (!modal) return;
+
+    const div = document.createElement('div');
+    div.id = 'set-user-view';
+    div.className = 'sub-view';
+    div.innerHTML = `
+        <h2>Настройки пользователя</h2>
+        <div class="user-settings-scroll">
+            <div class="u-field">
+                <div class="u-field-row">
+                    <span class="set-label" style="margin:0">Логин</span>
+                    <span id="u-login-lock" class="u-lock-tag">Один раз и навсегда</span>
+                </div>
+                <input type="text" id="u-login-input" class="input-nick" maxlength="20" placeholder="Придумайте логин (нельзя будет сменить)">
+            </div>
+            <div class="u-field">
+                <div class="u-field-row">
+                    <span class="set-label" style="margin:0">Игровой ник</span>
+                    <span class="u-lock-tag">Можно менять всегда</span>
+                </div>
+                <input type="text" id="u-nick-input" class="input-nick" maxlength="18" placeholder="Ваш игровой ник">
+            </div>
+            <div class="u-field">
+                <span class="set-label">Пол</span>
+                <div class="gender-grid">
+                    <div class="gender-opt" id="g-male" onclick="selectGender('male')">Мужской</div>
+                    <div class="gender-opt" id="g-female" onclick="selectGender('female')">Женский</div>
+                    <div class="gender-opt" id="g-none" onclick="selectGender('none')">Не указан</div>
+                </div>
+            </div>
+            <div class="u-field">
+                <span class="set-label">Страна (180 стран)</span>
+                <input type="text" id="country-search" class="country-search" placeholder="Поиск страны..." oninput="renderCountryList()">
+                <div id="country-list" class="country-list"></div>
+            </div>
+            <div class="u-field">
+                <span class="set-label">Описание (о себе)</span>
+                <textarea id="u-bio-input" class="bio-textarea" maxlength="240" placeholder="Расскажите о себе, любимых дебютах или целях в шахматах..."></textarea>
+            </div>
+        </div>
+        <div id="u-save-msg" class="u-msg"></div>
+        <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" style="flex:1" onclick="openSettingsTab('home')">Назад</button>
+            <button class="btn btn-primary" style="flex:1" onclick="saveUserSettings()">Сохранить</button>
+        </div>
+    `;
+    modal.appendChild(div);
+}
+
+window.openUserSettings = function () {
+    ensureUserSettingsView();
+    const u = getUser();
+    const loginInput = document.getElementById('u-login-input');
+    const lockTag = document.getElementById('u-login-lock');
+    const nickInput = document.getElementById('u-nick-input');
+    const bioInput = document.getElementById('u-bio-input');
+    const searchInput = document.getElementById('country-search');
+    const msgEl = document.getElementById('u-save-msg');
+    if (msgEl) msgEl.innerText = '';
+
+    if (loginInput && lockTag) {
+        if (u.login) {
+            loginInput.value = u.login;
+            loginInput.disabled = true;
+            lockTag.innerText = 'Зафиксирован навсегда';
+            lockTag.classList.add('locked');
+        } else {
+            loginInput.value = '';
+            loginInput.disabled = false;
+            lockTag.innerText = 'Один раз и навсегда';
+            lockTag.classList.remove('locked');
+        }
+    }
+
+    if (nickInput) nickInput.value = u.displayNick || u.nick || '';
+    selectedGenderDraft = u.gender || 'none';
+    selectGender(selectedGenderDraft);
+
+    selectedCountryDraft = u.country || 'RU';
+    if (searchInput) searchInput.value = '';
+    if (typeof renderCountryList === 'function') renderCountryList();
+
+    if (bioInput) bioInput.value = u.bio || '';
+    openSettingsTab('user');
+};
+    function formatGameClock(ms) {
+    const totalSec = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function cleanClockTextOnce() {
+    document.querySelectorAll('[id*="clock"], [id*="timer"], [class*="clock"], [class*="timer"]').forEach(el => {
+        if (el.children.length === 0 && el.textContent && el.textContent.includes('::')) {
+            el.textContent = el.textContent.replace(/:{2,}/g, ':').trim();
+        }
+    });
+}
+
+setInterval(cleanClockTextOnce, 500);
+
+    body {
+    overflow-y: auto;
+}
+
+.panel {
+    width: min(880px, 94vw);
+    padding: 36px 40px;
+    border-radius: 14px;
+}
+
+.panel-header h1,
+.panel-header h2,
+.panel h2 {
+    font-size: 26px;
+    letter-spacing: 0.6px;
+}
+
+.player-bar,
+.user-strip,
+.nick-box {
+    padding: 14px 18px;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.grid {
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.grid button,
+.tc-btn,
+.mode-btn,
+.time-btn {
+    padding: 20px 14px;
+    font-size: 20px;
+    min-height: 78px;
+    border-radius: 10px;
+}
+
+.grid button small,
+.tc-btn small,
+.tc-sub,
+.mode-sub {
+    font-size: 12px;
+}
+
+.rating-bar,
+.ratings-row,
+.elo-box {
+    padding: 16px 20px;
+    font-size: 16px;
+    margin-bottom: 18px;
+}
+
+.panel .btn,
+.local-btn,
+.btn-local {
+    padding: 15px 20px;
+    font-size: 16px;
+}
     
 </script>
 
