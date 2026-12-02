@@ -645,6 +645,52 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
                 <button class="btn btn-secondary" style="flex:1" onclick="hd()">Готово</button>
             </div>
         </div>
+        <div id="set-user-view" class="sub-view">
+    <h2>Настройки пользователя</h2>
+    <div class="user-settings-scroll">
+        <div class="u-field">
+            <div class="u-field-row">
+                <span class="set-label" style="margin:0">Логин</span>
+                <span id="u-login-lock" class="u-lock-tag">Один раз и навсегда</span>
+            </div>
+            <input type="text" id="u-login-input" class="input-nick" maxlength="20" placeholder="Придумайте логин (нельзя будет сменить)">
+        </div>
+
+        <div class="u-field">
+            <div class="u-field-row">
+                <span class="set-label" style="margin:0">Игровой ник</span>
+                <span class="u-lock-tag">Можно менять всегда</span>
+            </div>
+            <input type="text" id="u-nick-input" class="input-nick" maxlength="18" placeholder="Ваш игровой ник">
+        </div>
+
+        <div class="u-field">
+            <span class="set-label">Пол</span>
+            <div class="gender-grid">
+                <div class="gender-opt" id="g-male" onclick="selectGender('male')">Мужской</div>
+                <div class="gender-opt" id="g-female" onclick="selectGender('female')">Женский</div>
+                <div class="gender-opt" id="g-none" onclick="selectGender('none')">Не указан</div>
+            </div>
+        </div>
+
+        <div class="u-field">
+            <span class="set-label">Страна (180 стран)</span>
+            <input type="text" id="country-search" class="country-search" placeholder="Поиск страны..." oninput="renderCountryList()">
+            <div id="country-list" class="country-list"></div>
+        </div>
+
+        <div class="u-field">
+            <span class="set-label">Описание (о себе)</span>
+            <textarea id="u-bio-input" class="bio-textarea" maxlength="240" placeholder="Расскажите о себе, любимых дебютах или целях в шахматах..."></textarea>
+        </div>
+    </div>
+
+    <div id="u-save-msg" class="u-msg"></div>
+    <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" style="flex:1" onclick="openSettingsTab('home')">Назад</button>
+        <button class="btn btn-primary" style="flex:1" onclick="saveUserSettings()">Сохранить</button>
+    </div>
+</div>
     </div>
 </div>
 
@@ -974,8 +1020,9 @@ function setBoard(t) {
 }
 
 function openSettingsTab(tab) {
-    document.getElementById('set-home-view').classList.toggle('active', tab === 'home');
-    document.getElementById('set-ui-view').classList.toggle('active', tab === 'ui');
+    document.getElementById('set-home-view')?.classList.toggle('active', tab === 'home');
+    document.getElementById('set-ui-view')?.classList.toggle('active', tab === 'ui');
+    document.getElementById('set-user-view')?.classList.toggle('active', tab === 'user');
 }
 
 function ov(id) {
@@ -2003,6 +2050,23 @@ function saveUserSettings() {
     msgEl.innerText = 'Сохранено.';
 }
 
+function formatGameClock(ms) {
+    const totalSec = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function fixDoubleColonsInClocks() {
+    document.querySelectorAll('[id*="clock"], [id*="timer"], [class*="clock"], [class*="timer"]').forEach(el => {
+        if (el.children.length === 0 && el.textContent) {
+            el.textContent = el.textContent.replace(/:\s*:/g, ':').trim();
+        }
+    });
+}
+
+setInterval(fixDoubleColonsInClocks, 200);
+    
 </script>
 
 </body>
