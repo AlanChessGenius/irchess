@@ -512,6 +512,8 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
     margin-bottom: 10px;
     color: var(--text-muted);
 }
+    .panel-header { margin-bottom: 16px; }
+.grid { margin-bottom: 16px; }
 </style>
 
 </head>
@@ -897,33 +899,7 @@ else playSound('move');
 
 
 
-const names = ["Storm", "Ace", "Nova", "Rex", "Shadow", "King", "Wolf", "Alpha", "Titan", "Viper"];
 
-function getUser() {
-
-let u = JSON.parse(localStorage.getItem('ir_user'));
-
-if (!u || !u.rating) {
-
-u = { nick: names.at(Math.floor(Math.random() * names.length)) + "_" + Math.floor(10 + Math.random() * 89), rating: { bullet: 1500, blitz: 1500, rapid: 1500 }, games: 0, w: 0, l: 0, d: 0 };
-
-localStorage.setItem('ir_user', JSON.stringify(u));
-
-}
-
-return u;
-
-}
-
-function saveUser(u) { localStorage.setItem('ir_user', JSON.stringify(u)); refreshMenuUI(); }
-
-function getCategory(tc) {
-
-const mins = parseInt(String(tc || '5+0').split('+').at(0), 10) || 5;
-
-return mins <= 2 ? 'bullet' : (mins <= 5 ? 'blitz' : 'rapid');
-
-}
 const names = ["Storm", "Ace", "Nova", "Rex", "Shadow", "King", "Wolf", "Alpha", "Titan", "Viper"];
 function getUser() {
     let u = JSON.parse(localStorage.getItem('ir_user'));
