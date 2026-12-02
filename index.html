@@ -1863,7 +1863,145 @@ btn.innerText = 'Готово ✓';
 goToMove(analysisStep);
 
 }
-    <button class="settings-choice-btn" onclick="openUserSettings()">
+
+    const COUNTRIES_180 = [
+    ["AF","Афганистан"],["AL","Албания"],["DZ","Алжир"],["AD","Андорра"],["AO","Ангола"],["AG","Антигуа и Барбуда"],["AR","Аргентина"],["AM","Армения"],["AU","Австралия"],["AT","Австрия"],
+    ["AZ","Азербайджан"],["BS","Багамы"],["BH","Бахрейн"],["BD","Бангладеш"],["BB","Барбадос"],["BY","Беларусь"],["BE","Бельгия"],["BZ","Белиз"],["BJ","Бенин"],["BT","Бутан"],
+    ["BO","Боливия"],["BA","Босния и Герцеговина"],["BW","Ботсвана"],["BR","Бразилия"],["BN","Бруней"],["BG","Болгария"],["BF","Буркина-Фасо"],["BI","Бурунди"],["KH","Камбоджа"],["CM","Камерун"],
+    ["CA","Канада"],["CV","Кабо-Верде"],["CF","ЦАР"],["TD","Чад"],["CL","Чили"],["CN","Китай"],["CO","Колумбия"],["KM","Коморы"],["CG","Конго"],["CR","Коста-Рика"],
+    ["CI","Кот-д’Ивуар"],["HR","Хорватия"],["CU","Куба"],["CY","Кипр"],["CZ","Чехия"],["CD","ДР Конго"],["DK","Дания"],["DJ","Джибути"],["DM","Доминика"],["DO","Доминикана"],
+    ["EC","Эквадор"],["EG","Египет"],["SV","Сальвадор"],["GQ","Экваториальная Гвинея"],["ER","Эритрея"],["EE","Эстония"],["SZ","Эсватини"],["ET","Эфиопия"],["FJ","Фиджи"],["FI","Финляндия"],
+    ["FR","Франция"],["GA","Габон"],["GM","Гамбия"],["GE","Грузия"],["DE","Германия"],["GH","Гана"],["GR","Греция"],["GD","Гренада"],["GT","Гватемала"],["GN","Гвинея"],
+    ["GW","Гвинея-Бисау"],["GY","Гайана"],["HT","Гаити"],["HN","Гондурас"],["HU","Венгрия"],["IS","Исландия"],["IN","Индия"],["ID","Индонезия"],["IR","Иран"],["IQ","Ирак"],
+    ["IE","Ирландия"],["IL","Израиль"],["IT","Италия"],["JM","Ямайка"],["JP","Япония"],["JO","Иордания"],["KZ","Казахстан"],["KE","Кения"],["KI","Кирибати"],["KW","Кувейт"],
+    ["KG","Кыргызстан"],["LA","Лаос"],["LV","Латвия"],["LB","Ливан"],["LS","Лесото"],["LR","Либерия"],["LY","Ливия"],["LI","Лихтенштейн"],["LT","Литва"],["LU","Люксембург"],
+    ["MG","Мадагаскар"],["MW","Малави"],["MY","Малайзия"],["MV","Мальдивы"],["ML","Мали"],["MT","Мальта"],["MH","Маршалловы Острова"],["MR","Мавритания"],["MU","Маврикий"],["MX","Мексика"],
+    ["FM","Микронезия"],["MD","Молдова"],["MC","Монако"],["MN","Монголия"],["ME","Черногория"],["MA","Марокко"],["MZ","Мозамбик"],["MM","Мьянма"],["NA","Намибия"],["NR","Науру"],
+    ["NP","Непал"],["NL","Нидерланды"],["NZ","Новая Зеландия"],["NI","Никарагуа"],["NE","Нигер"],["NG","Нигерия"],["KP","КНДР"],["MK","Северная Македония"],["NO","Норвегия"],["OM","Оман"],
+    ["PK","Пакистан"],["PW","Палау"],["PA","Панама"],["PG","Папуа — Новая Гвинея"],["PY","Парагвай"],["PE","Перу"],["PH","Филиппины"],["PL","Польша"],["PT","Португалия"],["QA","Катар"],
+    ["RO","Румыния"],["RU","Россия"],["RW","Руанда"],["KN","Сент-Китс и Невис"],["LC","Сент-Люсия"],["VC","Сент-Винсент и Гренадины"],["WS","Самоа"],["SM","Сан-Марино"],["ST","Сан-Томе и Принсипи"],["SA","Саудовская Аравия"],
+    ["SN","Сенегал"],["RS","Сербия"],["SC","Сейшелы"],["SL","Сьерра-Леоне"],["SG","Сингапур"],["SK","Словакия"],["SI","Словения"],["SB","Соломоновы Острова"],["SO","Сомали"],["ZA","ЮАР"],
+    ["KR","Южная Корея"],["SS","Южный Судан"],["ES","Испания"],["LK","Шри-Ланка"],["SD","Судан"],["SR","Суринам"],["SE","Швеция"],["CH","Швейцария"],["SY","Сирия"],["TW","Тайвань"],
+    ["TJ","Таджикистан"],["TZ","Танзания"],["TH","Таиланд"],["TL","Восточный Тимор"],["TG","Того"],["TO","Тонга"],["TT","Тринидад и Тобаго"],["TN","Тунис"],["TR","Турция"],["TM","Туркменистан"],
+    ["TV","Тувалу"],["UG","Уганда"],["UA","Украина"],["AE","ОАЭ"],["GB","Великобритания"],["US","США"],["UY","Уругвай"],["UZ","Узбекистан"],["VU","Вануату"],["VE","Венесуэла"],
+    ["VN","Вьетнам"],["YE","Йемен"],["ZM","Замбия"],["ZW","Зимбабве"]
+];
+
+let selectedGenderDraft = 'none';
+let selectedCountryDraft = 'RU';
+
+function codeToFlag(code) {
+    if (!code || code.length !== 2) return '🏳️';
+    const up = code.toUpperCase();
+    return String.fromCodePoint(...[...up].map(ch => 127397 + ch.charCodeAt(0)));
+}
+
+function getCountryDisplay(code) {
+    const found = COUNTRIES_180.find(([c]) => c === code);
+    if (!found) return 'Не выбрана';
+    return `${codeToFlag(found[0])} ${found[1]}`;
+}
+
+function openSettingsTab(tab) {
+    document.getElementById('set-home-view').classList.toggle('active', tab === 'home');
+    document.getElementById('set-ui-view').classList.toggle('active', tab === 'ui');
+    document.getElementById('set-user-view').classList.toggle('active', tab === 'user');
+}
+
+function selectGender(g) {
+    selectedGenderDraft = g;
+    ['male', 'female', 'none'].forEach(key => {
+        const el = document.getElementById('g-' + key);
+        if (el) el.classList.toggle('active', key === g);
+    });
+}
+
+function renderCountryList() {
+    const q = (document.getElementById('country-search')?.value || '').trim().toLowerCase();
+    const listEl = document.getElementById('country-list');
+    if (!listEl) return;
+    const filtered = COUNTRIES_180.filter(([code, name]) =>
+        name.toLowerCase().includes(q) || code.toLowerCase().includes(q)
+    );
+    listEl.innerHTML = filtered.map(([code, name]) => {
+        const selCls = code === selectedCountryDraft ? 'country-item selected' : 'country-item';
+        return `<div class="${selCls}" onclick="pickCountry('${code}')"><span class="country-flag">${codeToFlag(code)}</span><span>${name}</span></div>`;
+    }).join('');
+}
+
+function pickCountry(code) {
+    selectedCountryDraft = code;
+    renderCountryList();
+}
+
+function openUserSettings() {
+    const u = getUser();
+    const loginInput = document.getElementById('u-login-input');
+    const lockTag = document.getElementById('u-login-lock');
+    const nickInput = document.getElementById('u-nick-input');
+    const bioInput = document.getElementById('u-bio-input');
+    const searchInput = document.getElementById('country-search');
+    document.getElementById('u-save-msg').innerText = '';
+
+    if (u.login) {
+        loginInput.value = u.login;
+        loginInput.disabled = true;
+        lockTag.innerText = 'Зафиксирован навсегда';
+        lockTag.classList.add('locked');
+    } else {
+        loginInput.value = '';
+        loginInput.disabled = false;
+        lockTag.innerText = 'Один раз и навсегда';
+        lockTag.classList.remove('locked');
+    }
+
+    nickInput.value = u.displayNick || u.nick || '';
+    selectedGenderDraft = u.gender || 'none';
+    selectGender(selectedGenderDraft);
+
+    selectedCountryDraft = u.country || 'RU';
+    if (searchInput) searchInput.value = '';
+    renderCountryList();
+
+    bioInput.value = u.bio || '';
+    openSettingsTab('user');
+}
+
+function saveUserSettings() {
+    const u = getUser();
+    const loginInput = document.getElementById('u-login-input');
+    const nickInput = document.getElementById('u-nick-input');
+    const bioInput = document.getElementById('u-bio-input');
+    const msgEl = document.getElementById('u-save-msg');
+
+    const newNick = nickInput.value.trim().slice(0, 18);
+    if (!newNick) {
+        msgEl.style.color = '#ff8a8a';
+        msgEl.innerText = 'Игровой ник не может быть пустым.';
+        return;
+    }
+
+    if (!u.login) {
+        const enteredLogin = loginInput.value.trim().slice(0, 20);
+        if (enteredLogin) {
+            u.login = enteredLogin;
+            loginInput.disabled = true;
+            const lockTag = document.getElementById('u-login-lock');
+            lockTag.innerText = 'Зафиксирован навсегда';
+            lockTag.classList.add('locked');
+        }
+    }
+
+    u.displayNick = newNick;
+    u.nick = newNick;
+    u.gender = selectedGenderDraft;
+    u.country = selectedCountryDraft;
+    u.bio = bioInput.value.trim().slice(0, 240);
+
+    saveUser(u);
+    msgEl.style.color = 'var(--accent-hover)';
+    msgEl.innerText = 'Сохранено.';
+}
 
 </script>
 
