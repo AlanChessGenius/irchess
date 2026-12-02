@@ -615,7 +615,6 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
                     <span class="settings-choice-title">Настройки интерфейса</span>
                     <span class="settings-choice-sub">Цвет акцента и интерфейс доски</span>
                 </button>
-                <button class="settings-choice-btn" onclick="openUserSettings()">
                     <span class="settings-choice-title">Настройки пользователя</span>
                     <span class="settings-choice-sub">Логин, игровой ник, страна, пол и описание</span>
                 </button>
@@ -826,6 +825,8 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
 </div>
 
 <script>
+
+     <button class="settings-choice-btn" onclick="openUserSettings()">
 
 let game = null, sel = null, draggingFrom = null, lastMove = null, myColor = 'w', currentRoomId = null;
 
