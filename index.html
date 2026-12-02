@@ -583,6 +583,39 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
     padding: 15px 20px;
     font-size: 16px;
 }
+
+    .moves-two-col {
+    display: grid;
+    grid-template-columns: 36px 1fr 1fr;
+    gap: 4px 10px;
+    align-items: center;
+    font-size: 14px;
+    padding: 8px 10px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.moves-two-col .move-num {
+    color: var(--text-muted, #888);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+}
+
+.moves-two-col .move-san {
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+}
+
+.moves-two-col .move-san:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.moves-two-col .move-san.active-move {
+    background: rgba(255, 255, 255, 0.16);
+    font-weight: 600;
+}
     
 </style>
 
@@ -2273,6 +2306,100 @@ setInterval(bindUserSettingsButton, 800);
     observer.observe(document.body, { characterData: true, childList: true, subtree: true });
     document.querySelectorAll('[id*="clock"], [id*="timer"], [class*="clock"], [class*="timer"]').forEach(sanitizeClockNode);
 })();
+    
+    document.addEventListener('click', function (e) {
+    const target = e.target.closest('button, .settings-choice-btn, [role="button"], .set-item, .menu-item');
+    if (!target) return;
+    const txt = (target.textContent || '').replace(/\s+/g, ' ').trim();
+    if (txt.includes('Настройки пользователя')) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof ensureUserSettingsView === 'function') ensureUserSettingsView();
+        if (typeof window.openUserSettings === 'function') {
+            window.openUserSettings();
+        } else if (typeof openSettingsTab === 'function') {
+            openSettingsTab('user');
+        }
+    }
+}, true);
+
+function renderTwoColumnNotation() {
+    if (typeof game === 'undefined' || !game || typeof game.history !== 'function') return;
+    const hist = game.history();
+    const movesBox = document.querySelector('#moves-list, #move-list, #notation, .moves-list, .notation-box, .move-history');
+    if (!movesBox) return;
+
+    movesBox.classList.add('moves-two-col');
+    let html = '';
+    for (let i = 0; i < hist.length; i += 2) {
+        const moveNo = Math.floor(i / 2) + 1;
+        const wMove = hist[i] || '';
+        const bMove = hist[i + 1] || '';
+        const wIdx = i + 1;
+        const bIdx = i + 2;
+        const wActive = (typeof analysisStep !== 'undefined' && analysisStep === wIdx) ? ' active-move' : '';
+        const bActive = (typeof analysisStep !== 'undefined' && analysisStep === bIdx) ? ' active-move' : '';
+
+        html += `<span class="move-num">${moveNo}.</span>`;
+        html += `<span class="move-san${wActive}" onclick="if(typeof goToMove==='function')goToMove(${wIdx})">${wMove}</span>`;
+        html += `<span class="move-san${bActive}">${bMove ? `<span onclick="if(typeof goToMove==='function')goToMove(${bIdx})">${bMove}</span>` : ''}</span>`;
+    }
+    movesBox.innerHTML = html;
+    movesBox.scrollTop = movesBox.scrollHeight;
+}
+
+setInterval(renderTwoColumnNotation, 350);
+
+    document.addEventListener('keydown', function (e) {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
+
+    const inAnalysis = (typeof isAnalysis !== 'undefined' && isAnalysis) ||
+                       (typeof analysisMoves !== 'undefined' && Array.isArray(analysisMoves) && analysisMoves.length > 0);
+    if (!inAnalysis || typeof goToMove !== 'function' || typeof analysisStep === 'undefined') return;
+
+    const total = (typeof analysisMoves !== 'undefined' && Array.isArray(analysisMoves))
+        ? analysisMoves.length
+        : (typeof game !== 'undefined' && game && typeof game.history === 'function' ? game.history().length : 0);
+
+    if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToMove(Math.max(0, analysisStep - 1));
+        renderTwoColumnNotation();
+    } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goToMove(Math.min(total, analysisStep + 1));
+        renderTwoColumnNotation();
+    }
+});
+
+    function renderActiveMoveBadge() {
+    if (typeof BADGES === 'undefined' || typeof moveMarks === 'undefined' || typeof analysisStep === 'undefined') return;
+    const badgeKey = moveMarks[analysisStep];
+    let host = document.getElementById('ir-move-badge');
+
+    if (!host) {
+        const anchor = document.querySelector('#moves-list, #move-list, #notation, .moves-list, .notation-box, .move-history, .panel');
+        if (!anchor) return;
+        host = document.createElement('div');
+        host.id = 'ir-move-badge';
+        host.style.cssText = 'margin:8px 0;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;display:none;align-items:center;gap:6px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);';
+        anchor.parentElement.insertBefore(host, anchor);
+    }
+
+    if (!badgeKey || !BADGES[badgeKey]) {
+        host.style.display = 'none';
+        host.textContent = '';
+        return;
+    }
+
+    const b = BADGES[badgeKey];
+    host.style.display = 'flex';
+    host.style.color = b.color || '#fff';
+    host.textContent = `${b.icon || ''} ${b.label || badgeKey}`.trim();
+}
+
+setInterval(renderActiveMoveBadge, 250);
     
 </script>
 
