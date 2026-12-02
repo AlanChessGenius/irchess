@@ -2233,7 +2233,46 @@ function cleanClockTextOnce() {
     });
 }
 
+function bindUserSettingsButton() {
+    const btns = document.querySelectorAll('button, .settings-choice-btn, [role="button"]');
+    btns.forEach(btn => {
+        if (btn.textContent && btn.textContent.includes('Настройки пользователя')) {
+            btn.classList.add('settings-choice-btn');
+            btn.style.display = 'block';
+            btn.style.width = '100%';
+            btn.style.textAlign = 'left';
+            btn.onclick = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                openUserSettings();
+            };
+        }
+    });
+}
 
+document.addEventListener('DOMContentLoaded', bindUserSettingsButton);
+setInterval(bindUserSettingsButton, 800);
+
+    (function fixClocksCleanly() {
+    function sanitizeClockNode(el) {
+        if (!el || el.children.length > 0) return;
+        if (typeof el.textContent === 'string' && el.textContent.includes('::')) {
+            el.textContent = el.textContent.replace(/:{2,}/g, ':');
+        }
+    }
+
+    const observer = new MutationObserver(mutations => {
+        for (const m of mutations) {
+            const target = m.target.nodeType === 3 ? m.target.parentElement : m.target;
+            if (target && target.closest && target.closest('[id*="clock"], [id*="timer"], [class*="clock"], [class*="timer"]')) {
+                sanitizeClockNode(target);
+            }
+        }
+    });
+
+    observer.observe(document.body, { characterData: true, childList: true, subtree: true });
+    document.querySelectorAll('[id*="clock"], [id*="timer"], [class*="clock"], [class*="timer"]').forEach(sanitizeClockNode);
+})();
     
 </script>
 
