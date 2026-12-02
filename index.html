@@ -658,6 +658,36 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
     max-width: 100%;
     box-sizing: border-box;
 }
+
+    .ir-user-settings-card {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.ir-user-settings-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.24);
+}
+
+.ir-user-settings-title {
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.ir-user-settings-sub {
+    font-size: 13px;
+    opacity: 0.75;
+}
     
 </style>
 
@@ -3102,6 +3132,53 @@ setInterval(styleAndFixUserSettingsBtn, 400);
         attach();
     }
     setInterval(renderFullTwoColNotation, 500);
+})();
+    (function safePieceClickGuard() {
+    let handlingClick = false;
+    document.addEventListener('click', function () {
+        if (handlingClick) return;
+        handlingClick = true;
+        requestAnimationFrame(() => {
+            handlingClick = false;
+        });
+    }, true);
+})();
+
+    (function ensureUserSettingsCard() {
+    function mountCard() {
+        const homeView = document.getElementById('set-home-view');
+        if (!homeView) return;
+        if (homeView.querySelector('.ir-user-settings-card')) return;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ir-user-settings-card settings-choice-btn';
+        btn.innerHTML =
+            '<div class="ir-user-settings-title">Настройки пользователя</div>' +
+            '<div class="ir-user-settings-sub">Логин, игровой ник, страна, пол и описание</div>';
+
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const home = document.getElementById('set-home-view');
+            const ui = document.getElementById('set-ui-view');
+            const user = document.getElementById('set-user-view');
+            if (home) home.classList.remove('active');
+            if (ui) ui.classList.remove('active');
+            if (user) user.classList.add('active');
+            if (typeof window.openUserSettings === 'function') {
+                try { window.openUserSettings(); } catch (_) {}
+            }
+        });
+
+        homeView.appendChild(btn);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mountCard);
+    } else {
+        mountCard();
+    }
 })();
     
 </script>
