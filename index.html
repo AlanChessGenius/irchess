@@ -519,6 +519,70 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
     border-bottom: 2px solid var(--accent);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
+
+    setInterval(cleanClockTextOnce, 500);
+
+    body {
+    overflow-y: auto;
+}
+
+.panel {
+    width: min(880px, 94vw);
+    padding: 36px 40px;
+    border-radius: 14px;
+}
+
+.panel-header h1,
+.panel-header h2,
+.panel h2 {
+    font-size: 26px;
+    letter-spacing: 0.6px;
+}
+
+.player-bar,
+.user-strip,
+.nick-box {
+    padding: 14px 18px;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.grid {
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.grid button,
+.tc-btn,
+.mode-btn,
+.time-btn {
+    padding: 20px 14px;
+    font-size: 20px;
+    min-height: 78px;
+    border-radius: 10px;
+}
+
+.grid button small,
+.tc-btn small,
+.tc-sub,
+.mode-sub {
+    font-size: 12px;
+}
+
+.rating-bar,
+.ratings-row,
+.elo-box {
+    padding: 16px 20px;
+    font-size: 16px;
+    margin-bottom: 18px;
+}
+
+.panel .btn,
+.local-btn,
+.btn-local {
+    padding: 15px 20px;
+    font-size: 16px;
+}
     
 </style>
 
@@ -2169,69 +2233,7 @@ function cleanClockTextOnce() {
     });
 }
 
-setInterval(cleanClockTextOnce, 500);
 
-    body {
-    overflow-y: auto;
-}
-
-.panel {
-    width: min(880px, 94vw);
-    padding: 36px 40px;
-    border-radius: 14px;
-}
-
-.panel-header h1,
-.panel-header h2,
-.panel h2 {
-    font-size: 26px;
-    letter-spacing: 0.6px;
-}
-
-.player-bar,
-.user-strip,
-.nick-box {
-    padding: 14px 18px;
-    font-size: 16px;
-    margin-bottom: 20px;
-}
-
-.grid {
-    gap: 14px;
-    margin-bottom: 20px;
-}
-
-.grid button,
-.tc-btn,
-.mode-btn,
-.time-btn {
-    padding: 20px 14px;
-    font-size: 20px;
-    min-height: 78px;
-    border-radius: 10px;
-}
-
-.grid button small,
-.tc-btn small,
-.tc-sub,
-.mode-sub {
-    font-size: 12px;
-}
-
-.rating-bar,
-.ratings-row,
-.elo-box {
-    padding: 16px 20px;
-    font-size: 16px;
-    margin-bottom: 18px;
-}
-
-.panel .btn,
-.local-btn,
-.btn-local {
-    padding: 15px 20px;
-    font-size: 16px;
-}
     
 </script>
 
