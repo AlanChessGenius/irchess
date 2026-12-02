@@ -2437,8 +2437,6 @@ function renderTwoColumnNotationSafe() {
     movesBox.scrollTop = movesBox.scrollHeight;
 }
 
-setInterval(renderTwoColumnNotationSafe, 400);
-
     function renderPieceBadgeOnBoard() {
     document.querySelectorAll('.ir-board-move-badge').forEach(el => el.remove());
 
@@ -2535,6 +2533,163 @@ setInterval(renderPieceBadgeOnBoard, 250);
 }
 
 setInterval(styleAndFixUserSettingsBtn, 400);
+
+    (function stabilizeNotation() {
+    let busy = false;
+
+    function getMovesBox() {
+        return document.querySelector('#moves-list, #move-list, #notation, .moves-list, .notation-box, .move-history');
+    }
+
+    function getAllMovesSan() {
+        if (Array.isArray(window.analysisMoves) && window.analysisMoves.length > 0) {
+            return window.analysisMoves.map(m => (typeof m === 'string' ? m : (m.san || m.move || ''))).filter(Boolean);
+        }
+        if (typeof game !== 'undefined' && game && typeof game.history === 'function') {
+            return game.history();
+        }
+        return [];
+    }
+
+    function syncNotationNow() {
+        if (busy) return;
+        const box = getMovesBox();
+        if (!box) return;
+
+        const moves = getAllMovesSan();
+        if (!moves.length) return;
+
+        const step = (typeof window.analysisStep === 'number') ? window.analysisStep : moves.length;
+
+        busy = true;
+        try {
+            box.classList.add('moves-two-col');
+            let html = '';
+            for (let i = 0; i < moves.length; i += 2) {
+                const moveNo = Math.floor(i / 2) + 1;
+                const wSan = moves[i] || '';
+                const bSan = moves[i + 1] || '';
+                const wIdx = i + 1;
+                const bIdx = i + 2;
+                const wAct = step === wIdx ? ' active-move' : '';
+                const bAct = step === bIdx ? ' active-move' : '';
+
+                html += `<span class="move-num">${moveNo}.</span>`;
+                html += `<span class="move-san${wAct}" data-step="${wIdx}">${wSan}</span>`;
+                html += `<span class="move-san${bAct}">${bSan ? `<span class="move-san-inner${bAct}" data-step="${bIdx}">${bSan}</span>` : ''}</span>`;
+            }
+
+            if (box.innerHTML !== html) {
+                box.innerHTML = html;
+            }
+        } finally {
+            busy = false;
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        const el = e.target.closest('[data-step]');
+        if (!el) return;
+        const idx = Number(el.getAttribute('data-step'));
+        if (!Number.isNaN(idx) && typeof window.goToMove === 'function') {
+            window.goToMove(idx);
+            syncNotationNow();
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
+        setTimeout(syncNotationNow, 0);
+    });
+
+    const startObserver = () => {
+        const box = getMovesBox();
+        if (!box) return;
+        const obs = new MutationObserver(() => syncNotationNow());
+        obs.observe(box, { childList: true, characterData: true, subtree: true });
+        syncNotationNow();
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startObserver);
+    } else {
+        startObserver();
+    }
+})();
+
+    (function forceOpenUserSettings() {
+    function openUserTabDirectly() {
+        const home = document.getElementById('set-home-view');
+        const ui = document.getElementById('set-ui-view');
+        const user = document.getElementById('set-user-view');
+        if (!user) return;
+
+        if (home) {
+            home.classList.remove('active');
+            home.style.display = 'none';
+        }
+        if (ui) {
+            ui.classList.remove('active');
+            ui.style.display = 'none';
+        }
+
+        user.classList.add('active');
+        user.style.display = 'block';
+
+        try {
+            if (typeof getUser === 'function') {
+                const u = getUser() || {};
+                const loginInput = document.getElementById('u-login-input');
+                const lockTag = document.getElementById('u-login-lock');
+                const nickInput = document.getElementById('u-nick-input');
+                const bioInput = document.getElementById('u-bio-input');
+                const searchInput = document.getElementById('country-search');
+                const msgEl = document.getElementById('u-save-msg');
+
+                if (msgEl) msgEl.textContent = '';
+                if (loginInput && lockTag) {
+                    if (u.login) {
+                        loginInput.value = u.login;
+                        loginInput.disabled = true;
+                        lockTag.textContent = 'Зафиксирован навсегда';
+                        lockTag.classList.add('locked');
+                    } else {
+                        loginInput.value = '';
+                        loginInput.disabled = false;
+                        lockTag.textContent = 'Один раз и навсегда';
+                        lockTag.classList.remove('locked');
+                    }
+                }
+                if (nickInput) nickInput.value = u.displayNick || u.nick || '';
+                if (typeof selectedGenderDraft !== 'undefined') {
+                    selectedGenderDraft = u.gender || 'none';
+                    if (typeof selectGender === 'function') selectGender(selectedGenderDraft);
+                }
+                if (typeof selectedCountryDraft !== 'undefined') {
+                    selectedCountryDraft = u.country || 'RU';
+                    if (searchInput) searchInput.value = '';
+                    if (typeof renderCountryList === 'function') renderCountryList();
+                }
+                if (bioInput) bioInput.value = u.bio || '';
+            }
+        } catch (_) {}
+    }
+
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('button, .settings-choice-btn, [role="button"]');
+        if (!btn) return;
+        const text = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+        if (text.includes('Настройки пользователя')) {
+            e.preventDefault();
+            e.stopPropagation();
+            openUserTabDirectly();
+        }
+    }, true);
+
+    window.openUserSettings = openUserTabDirectly;
+})();
     
 </script>
 
