@@ -617,6 +617,13 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
     background: rgba(255, 255, 255, 0.16);
     font-weight: 600;
 }
+
+    #set-ovl .sub-view {
+    display: none;
+}
+#set-ovl .sub-view.active {
+    display: block !important;
+}
     
 </style>
 
@@ -2689,6 +2696,258 @@ setInterval(styleAndFixUserSettingsBtn, 400);
     }, true);
 
     window.openUserSettings = openUserTabDirectly;
+})();
+
+    (function fixHalfMoveArrows() {
+    function getTotalHalfMoves() {
+        if (Array.isArray(window.analysisMoves) && window.analysisMoves.length > 0) {
+            return window.analysisMoves.length;
+        }
+        if (typeof game !== 'undefined' && game && typeof game.history === 'function') {
+            return game.history().length;
+        }
+        return 0;
+    }
+
+    function stepByHalfMove(delta) {
+        const total = getTotalHalfMoves();
+        if (!total) return;
+
+        const cur = (typeof window.analysisStep === 'number' && !Number.isNaN(window.analysisStep))
+            ? window.analysisStep
+            : total;
+        const next = Math.max(0, Math.min(total, cur + delta));
+        if (next === cur) return;
+
+        window.analysisStep = next;
+
+        if (typeof window.goToMove === 'function') {
+            try { window.goToMove(next); } catch (_) {}
+        }
+
+        if (typeof game !== 'undefined' && game && typeof game.reset === 'function' && typeof game.move === 'function') {
+            const hist = (typeof game.history === 'function') ? game.history() : [];
+            const movesSource = (Array.isArray(window.analysisMoves) && window.analysisMoves.length)
+                ? window.analysisMoves
+                : hist;
+            if (movesSource.length >= next) {
+                try {
+                    game.reset();
+                    for (let i = 0; i < next; i++) {
+                        game.move(movesSource[i]);
+                    }
+                    if (typeof renderBoard === 'function') renderBoard();
+                    if (typeof updateBoard === 'function') updateBoard();
+                } catch (_) {}
+            }
+        }
+
+        document.querySelectorAll('.moves-two-col .move-san, .moves-two-col .move-san-inner').forEach(el => {
+            const s = Number(el.getAttribute('data-step'));
+            el.classList.toggle('active-move', s === next);
+        });
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
+
+        const inAnalysis = Boolean(
+            (typeof window.isAnalysis !== 'undefined' && window.isAnalysis) ||
+            (Array.isArray(window.analysisMoves) && window.analysisMoves.length > 0)
+        );
+        if (!inAnalysis) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+
+        stepByHalfMove(e.key === 'ArrowLeft' ? -1 : 1);
+    }, true);
+})();
+
+    (function showFullMovesInAnalysis() {
+    let lastRenderedSig = '';
+
+    function collectFullMoves() {
+        const list = [];
+        if (Array.isArray(window.analysisMoves) && window.analysisMoves.length > 0) {
+            for (const m of window.analysisMoves) {
+                if (!m) continue;
+                if (typeof m === 'string') list.push(m);
+                else list.push(m.san || m.move || '');
+            }
+        }
+        if (list.length === 0 && typeof game !== 'undefined' && game && typeof game.history === 'function') {
+            return game.history().slice();
+        }
+        return list.filter(Boolean);
+    }
+
+    function ensureFullNotation() {
+        const box = document.querySelector('#moves-list, #move-list, #notation, .moves-list, .notation-box, .move-history');
+        if (!box) return;
+
+        const moves = collectFullMoves();
+        if (!moves.length) return;
+
+        const step = (typeof window.analysisStep === 'number') ? window.analysisStep : moves.length;
+        const sig = moves.join('|');
+
+        if (sig !== lastRenderedSig || !box.classList.contains('moves-two-col') || box.children.length === 0) {
+            lastRenderedSig = sig;
+            box.classList.add('moves-two-col');
+            let html = '';
+            for (let i = 0; i < moves.length; i += 2) {
+                const moveNo = Math.floor(i / 2) + 1;
+                const wSan = moves[i] || '';
+                const bSan = moves[i + 1] || '';
+                const wStep = i + 1;
+                const bStep = i + 2;
+
+                html += `<span class="move-num">${moveNo}.</span>`;
+                html += `<span class="move-san" data-step="${wStep}">${wSan}</span>`;
+                html += `<span class="move-san">${bSan ? `<span class="move-san-inner" data-step="${bStep}">${bSan}</span>` : ''}</span>`;
+            }
+            box.innerHTML = html;
+        }
+
+        box.querySelectorAll('[data-step]').forEach(el => {
+            const s = Number(el.getAttribute('data-step'));
+            el.classList.toggle('active-move', s === step);
+        });
+    }
+
+    setInterval(ensureFullNotation, 250);
+})();
+
+    (function fixUserSettingsModalTrigger() {
+    function showUserSettingsPanel() {
+        const ovl = document.getElementById('set-ovl');
+        if (ovl) {
+            ovl.classList.add('open', 'active');
+            ovl.style.display = 'flex';
+        }
+
+        const home = document.getElementById('set-home-view');
+        const ui = document.getElementById('set-ui-view');
+        let user = document.getElementById('set-user-view');
+
+        if (!user && ovl) {
+            const modal = ovl.querySelector('.modal') || ovl;
+            user = document.createElement('div');
+            user.id = 'set-user-view';
+            user.className = 'sub-view';
+            user.innerHTML = `
+                <h2>Настройки пользователя</h2>
+                <div class="user-settings-scroll">
+                    <div class="u-field">
+                        <div class="u-field-row">
+                            <span class="set-label" style="margin:0">Логин</span>
+                            <span id="u-login-lock" class="u-lock-tag">Один раз и навсегда</span>
+                        </div>
+                        <input type="text" id="u-login-input" class="input-nick" maxlength="20" placeholder="Придумайте логин (нельзя будет сменить)">
+                    </div>
+                    <div class="u-field">
+                        <div class="u-field-row">
+                            <span class="set-label" style="margin:0">Игровой ник</span>
+                            <span class="u-lock-tag">Можно менять всегда</span>
+                        </div>
+                        <input type="text" id="u-nick-input" class="input-nick" maxlength="18" placeholder="Ваш игровой ник">
+                    </div>
+                    <div class="u-field">
+                        <span class="set-label">Пол</span>
+                        <div class="gender-grid">
+                            <div class="gender-opt" id="g-male" onclick="selectGender('male')">Мужской</div>
+                            <div class="gender-opt" id="g-female" onclick="selectGender('female')">Женский</div>
+                            <div class="gender-opt" id="g-none" onclick="selectGender('none')">Не указан</div>
+                        </div>
+                    </div>
+                    <div class="u-field">
+                        <span class="set-label">Страна (180 стран)</span>
+                        <input type="text" id="country-search" class="country-search" placeholder="Поиск страны..." oninput="renderCountryList()">
+                        <div id="country-list" class="country-list"></div>
+                    </div>
+                    <div class="u-field">
+                        <span class="set-label">Описание (о себе)</span>
+                        <textarea id="u-bio-input" class="bio-textarea" maxlength="240" placeholder="Расскажите о себе, любимых дебютах или целях в шахматах..."></textarea>
+                    </div>
+                </div>
+                <div id="u-save-msg" class="u-msg"></div>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-secondary" style="flex:1" onclick="openSettingsTab('home')">Назад</button>
+                    <button class="btn btn-primary" style="flex:1" onclick="saveUserSettings()">Сохранить</button>
+                </div>
+            `;
+            modal.appendChild(user);
+        }
+
+        if (home) {
+            home.classList.remove('active');
+            home.style.display = 'none';
+        }
+        if (ui) {
+            ui.classList.remove('active');
+            ui.style.display = 'none';
+        }
+        if (user) {
+            user.classList.add('active');
+            user.style.display = 'block';
+        }
+
+        try {
+            if (typeof getUser === 'function') {
+                const u = getUser() || {};
+                const loginInput = document.getElementById('u-login-input');
+                const lockTag = document.getElementById('u-login-lock');
+                const nickInput = document.getElementById('u-nick-input');
+                const bioInput = document.getElementById('u-bio-input');
+                const searchInput = document.getElementById('country-search');
+                const msgEl = document.getElementById('u-save-msg');
+                if (msgEl) msgEl.textContent = '';
+
+                if (loginInput && lockTag) {
+                    if (u.login) {
+                        loginInput.value = u.login;
+                        loginInput.disabled = true;
+                        lockTag.textContent = 'Зафиксирован навсегда';
+                        lockTag.classList.add('locked');
+                    } else {
+                        loginInput.value = '';
+                        loginInput.disabled = false;
+                        lockTag.textContent = 'Один раз и навсегда';
+                        lockTag.classList.remove('locked');
+                    }
+                }
+                if (nickInput) nickInput.value = u.displayNick || u.nick || '';
+                if (typeof selectedGenderDraft !== 'undefined') {
+                    selectedGenderDraft = u.gender || 'none';
+                    if (typeof selectGender === 'function') selectGender(selectedGenderDraft);
+                }
+                if (typeof selectedCountryDraft !== 'undefined') {
+                    selectedCountryDraft = u.country || 'RU';
+                    if (searchInput) searchInput.value = '';
+                    if (typeof renderCountryList === 'function') renderCountryList();
+                }
+                if (bioInput) bioInput.value = u.bio || '';
+            }
+        } catch (_) {}
+    }
+
+    document.addEventListener('click', function (e) {
+        const el = e.target.closest('button, a, div, span');
+        if (!el) return;
+        const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (txt.startsWith('Настройки пользователя') && txt.length < 120) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+            showUserSettingsPanel();
+        }
+    }, true);
+
+    window.openUserSettings = showUserSettingsPanel;
 })();
     
 </script>
