@@ -2420,7 +2420,7 @@ function renderTwoColumnNotation() {
     movesBox.scrollTop = movesBox.scrollHeight;
 }
 
-setInterval(renderTwoColumnNotation, 350);
+setInterval(renderTwoColumnNotation, 500);
 
     document.addEventListener('keydown', function (e) {
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
@@ -2471,7 +2471,7 @@ setInterval(renderTwoColumnNotation, 350);
     host.textContent = `${b.icon || ''} ${b.label || badgeKey}`.trim();
 }
 
-setInterval(renderActiveMoveBadge, 250);
+setInterval(renderActiveMoveBadge, 500);
 
     let __lastNotationKey = '';
 
@@ -2559,7 +2559,7 @@ function renderTwoColumnNotationSafe() {
     sqEl.appendChild(tag);
 }
 
-setInterval(renderPieceBadgeOnBoard, 250);
+setInterval(renderPieceBadgeOnBoard, 500);
 
     function styleAndFixUserSettingsBtn() {
     const ovl = document.getElementById('set-ovl');
