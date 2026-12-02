@@ -624,6 +624,40 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
 #set-ovl .sub-view.active {
     display: block !important;
 }
+
+    #set-ovl .modal {
+    max-height: 88vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+#set-ovl .sub-view {
+    display: none !important;
+}
+
+#set-ovl .sub-view.active {
+    display: flex !important;
+    flex-direction: column;
+    max-height: 82vh;
+}
+
+#set-user-view .user-settings-scroll {
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-right: 4px;
+    margin-bottom: 10px;
+}
+
+#set-user-view .bio-textarea,
+#set-user-view .input-nick,
+#set-user-view .country-search {
+    max-width: 100%;
+    box-sizing: border-box;
+}
     
 </style>
 
@@ -2698,129 +2732,7 @@ setInterval(styleAndFixUserSettingsBtn, 400);
     window.openUserSettings = openUserTabDirectly;
 })();
 
-    (function fixHalfMoveArrows() {
-    function getTotalHalfMoves() {
-        if (Array.isArray(window.analysisMoves) && window.analysisMoves.length > 0) {
-            return window.analysisMoves.length;
-        }
-        if (typeof game !== 'undefined' && game && typeof game.history === 'function') {
-            return game.history().length;
-        }
-        return 0;
-    }
 
-    function stepByHalfMove(delta) {
-        const total = getTotalHalfMoves();
-        if (!total) return;
-
-        const cur = (typeof window.analysisStep === 'number' && !Number.isNaN(window.analysisStep))
-            ? window.analysisStep
-            : total;
-        const next = Math.max(0, Math.min(total, cur + delta));
-        if (next === cur) return;
-
-        window.analysisStep = next;
-
-        if (typeof window.goToMove === 'function') {
-            try { window.goToMove(next); } catch (_) {}
-        }
-
-        if (typeof game !== 'undefined' && game && typeof game.reset === 'function' && typeof game.move === 'function') {
-            const hist = (typeof game.history === 'function') ? game.history() : [];
-            const movesSource = (Array.isArray(window.analysisMoves) && window.analysisMoves.length)
-                ? window.analysisMoves
-                : hist;
-            if (movesSource.length >= next) {
-                try {
-                    game.reset();
-                    for (let i = 0; i < next; i++) {
-                        game.move(movesSource[i]);
-                    }
-                    if (typeof renderBoard === 'function') renderBoard();
-                    if (typeof updateBoard === 'function') updateBoard();
-                } catch (_) {}
-            }
-        }
-
-        document.querySelectorAll('.moves-two-col .move-san, .moves-two-col .move-san-inner').forEach(el => {
-            const s = Number(el.getAttribute('data-step'));
-            el.classList.toggle('active-move', s === next);
-        });
-    }
-
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
-        if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
-
-        const inAnalysis = Boolean(
-            (typeof window.isAnalysis !== 'undefined' && window.isAnalysis) ||
-            (Array.isArray(window.analysisMoves) && window.analysisMoves.length > 0)
-        );
-        if (!inAnalysis) return;
-
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-
-        stepByHalfMove(e.key === 'ArrowLeft' ? -1 : 1);
-    }, true);
-})();
-
-    (function showFullMovesInAnalysis() {
-    let lastRenderedSig = '';
-
-    function collectFullMoves() {
-        const list = [];
-        if (Array.isArray(window.analysisMoves) && window.analysisMoves.length > 0) {
-            for (const m of window.analysisMoves) {
-                if (!m) continue;
-                if (typeof m === 'string') list.push(m);
-                else list.push(m.san || m.move || '');
-            }
-        }
-        if (list.length === 0 && typeof game !== 'undefined' && game && typeof game.history === 'function') {
-            return game.history().slice();
-        }
-        return list.filter(Boolean);
-    }
-
-    function ensureFullNotation() {
-        const box = document.querySelector('#moves-list, #move-list, #notation, .moves-list, .notation-box, .move-history');
-        if (!box) return;
-
-        const moves = collectFullMoves();
-        if (!moves.length) return;
-
-        const step = (typeof window.analysisStep === 'number') ? window.analysisStep : moves.length;
-        const sig = moves.join('|');
-
-        if (sig !== lastRenderedSig || !box.classList.contains('moves-two-col') || box.children.length === 0) {
-            lastRenderedSig = sig;
-            box.classList.add('moves-two-col');
-            let html = '';
-            for (let i = 0; i < moves.length; i += 2) {
-                const moveNo = Math.floor(i / 2) + 1;
-                const wSan = moves[i] || '';
-                const bSan = moves[i + 1] || '';
-                const wStep = i + 1;
-                const bStep = i + 2;
-
-                html += `<span class="move-num">${moveNo}.</span>`;
-                html += `<span class="move-san" data-step="${wStep}">${wSan}</span>`;
-                html += `<span class="move-san">${bSan ? `<span class="move-san-inner" data-step="${bStep}">${bSan}</span>` : ''}</span>`;
-            }
-            box.innerHTML = html;
-        }
-
-        box.querySelectorAll('[data-step]').forEach(el => {
-            const s = Number(el.getAttribute('data-step'));
-            el.classList.toggle('active-move', s === step);
-        });
-    }
-
-    setInterval(ensureFullNotation, 250);
-})();
 
     (function fixUserSettingsModalTrigger() {
     function showUserSettingsPanel() {
@@ -2948,6 +2860,248 @@ setInterval(styleAndFixUserSettingsBtn, 400);
     }, true);
 
     window.openUserSettings = showUserSettingsPanel;
+})();
+
+    (function fixSettingsTabsClean() {
+    function setActiveView(tabName) {
+        const ovl = document.getElementById('set-ovl');
+        if (ovl) {
+            ovl.classList.add('open', 'active');
+            ovl.style.display = 'flex';
+        }
+
+        const views = {
+            home: document.getElementById('set-home-view'),
+            ui: document.getElementById('set-ui-view'),
+            user: document.getElementById('set-user-view')
+        };
+
+        Object.entries(views).forEach(([key, el]) => {
+            if (!el) return;
+            const isTarget = key === tabName;
+            el.classList.toggle('active', isTarget);
+        });
+    }
+
+    const origOpenTab = window.openSettingsTab;
+    window.openSettingsTab = function (tab) {
+        if (typeof origOpenTab === 'function') {
+            try { origOpenTab(tab); } catch (_) {}
+        }
+        setActiveView(tab);
+    };
+
+    window.openUserSettings = function () {
+        setActiveView('user');
+        try {
+            if (typeof getUser === 'function') {
+                const u = getUser() || {};
+                const loginInput = document.getElementById('u-login-input');
+                const lockTag = document.getElementById('u-login-lock');
+                const nickInput = document.getElementById('u-nick-input');
+                const bioInput = document.getElementById('u-bio-input');
+                const searchInput = document.getElementById('country-search');
+                const msgEl = document.getElementById('u-save-msg');
+                if (msgEl) msgEl.textContent = '';
+
+                if (loginInput && lockTag) {
+                    if (u.login) {
+                        loginInput.value = u.login;
+                        loginInput.disabled = true;
+                        lockTag.textContent = 'Зафиксирован навсегда';
+                        lockTag.classList.add('locked');
+                    } else {
+                        loginInput.value = '';
+                        loginInput.disabled = false;
+                        lockTag.textContent = 'Один раз и навсегда';
+                        lockTag.classList.remove('locked');
+                    }
+                }
+                if (nickInput) nickInput.value = u.displayNick || u.nick || '';
+                if (typeof selectedGenderDraft !== 'undefined') {
+                    selectedGenderDraft = u.gender || 'none';
+                    if (typeof selectGender === 'function') selectGender(selectedGenderDraft);
+                }
+                if (typeof selectedCountryDraft !== 'undefined') {
+                    selectedCountryDraft = u.country || 'RU';
+                    if (searchInput) searchInput.value = '';
+                    if (typeof renderCountryList === 'function') renderCountryList();
+                }
+                if (bioInput) bioInput.value = u.bio || '';
+            }
+        } catch (_) {}
+    };
+
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('button, a, div, span');
+        if (!btn) return;
+        const txt = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+        if (txt.startsWith('Настройки пользователя') && txt.length < 120) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+            window.openUserSettings();
+        }
+    }, true);
+})();
+
+(function cleanAnalysisHalfMoves() {
+    let lockedMoves = [];
+    let isUpdatingDom = false;
+
+    function extractAllMoves() {
+        const fromAnalysis = Array.isArray(window.analysisMoves) && window.analysisMoves.length
+            ? window.analysisMoves.map(m => (typeof m === 'string' ? m : (m.san || m.move || ''))).filter(Boolean)
+            : [];
+
+        const fromGame = (typeof game !== 'undefined' && game && typeof game.history === 'function')
+            ? game.history().filter(Boolean)
+            : [];
+
+        const candidate = fromAnalysis.length >= fromGame.length ? fromAnalysis : fromGame;
+        if (candidate.length >= lockedMoves.length && candidate.length > 0) {
+            lockedMoves = candidate.slice();
+        }
+        return lockedMoves;
+    }
+
+    function getMovesContainer() {
+        return document.querySelector('#moves-list, #move-list, #notation, .moves-list, .notation-box, .move-history');
+    }
+
+    function applyHalfMove(targetHalfMove) {
+        const moves = extractAllMoves();
+        if (!moves.length) return;
+
+        const clamped = Math.max(0, Math.min(moves.length, targetHalfMove));
+        window.analysisStep = clamped;
+
+        if (typeof game !== 'undefined' && game && typeof game.reset === 'function' && typeof game.move === 'function') {
+            try {
+                game.reset();
+                for (let i = 0; i < clamped; i++) {
+                    game.move(moves[i]);
+                }
+                if (typeof renderBoard === 'function') renderBoard();
+                if (typeof updateBoard === 'function') updateBoard();
+            } catch (_) {}
+        }
+
+        if (typeof window.goToMove === 'function') {
+            try {
+                const prevHistory = typeof game?.history === 'function' ? game.history() : null;
+                if (!prevHistory || prevHistory.length === clamped) {
+                    // Доска уже стоит на нужном полуходе
+                }
+            } catch (_) {}
+        }
+
+        highlightCurrentHalfMove(clamped);
+    }
+
+    function highlightCurrentHalfMove(step) {
+        const box = getMovesContainer();
+        if (!box) return;
+        box.querySelectorAll('[data-half-step]').forEach(el => {
+            const s = Number(el.getAttribute('data-half-step'));
+            el.classList.toggle('active-move', s === step && step > 0);
+        });
+    }
+
+    function renderFullTwoColNotation() {
+        if (isUpdatingDom) return;
+        const box = getMovesContainer();
+        if (!box) return;
+
+        const moves = extractAllMoves();
+        if (!moves.length) return;
+
+        const currentStep = (typeof window.analysisStep === 'number' && !Number.isNaN(window.analysisStep))
+            ? window.analysisStep
+            : moves.length;
+
+        let html = '';
+        for (let i = 0; i < moves.length; i += 2) {
+            const moveNum = Math.floor(i / 2) + 1;
+            const wSan = moves[i] || '';
+            const bSan = moves[i + 1] || '';
+            const wStep = i + 1;
+            const bStep = i + 2;
+
+            html += `<span class="move-num">${moveNum}.</span>`;
+            html += `<span class="move-san${currentStep === wStep ? ' active-move' : ''}" data-half-step="${wStep}">${wSan}</span>`;
+            html += `<span class="move-san">${bSan ? `<span class="move-san-inner${currentStep === bStep ? ' active-move' : ''}" data-half-step="${bStep}">${bSan}</span>` : ''}</span>`;
+        }
+
+        if (box.innerHTML !== html) {
+            isUpdatingDom = true;
+            try {
+                box.classList.add('moves-two-col');
+                box.innerHTML = html;
+            } finally {
+                isUpdatingDom = false;
+            }
+        } else {
+            highlightCurrentHalfMove(currentStep);
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        const el = e.target.closest('[data-half-step]');
+        if (!el) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const step = Number(el.getAttribute('data-half-step'));
+        if (!Number.isNaN(step)) {
+            applyHalfMove(step);
+        }
+    }, true);
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
+
+        const moves = extractAllMoves();
+        if (!moves.length) return;
+
+        const inAnalysis = Boolean(
+            (typeof window.isAnalysis !== 'undefined' && window.isAnalysis) ||
+            (Array.isArray(window.analysisMoves) && window.analysisMoves.length > 0)
+        );
+        if (!inAnalysis) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+
+        const cur = (typeof window.analysisStep === 'number' && !Number.isNaN(window.analysisStep))
+            ? window.analysisStep
+            : moves.length;
+        const delta = e.key === 'ArrowLeft' ? -1 : 1;
+        applyHalfMove(cur + delta);
+    }, true);
+
+    const obs = new MutationObserver(() => {
+        if (!isUpdatingDom) {
+            renderFullTwoColNotation();
+        }
+    });
+
+    const attach = () => {
+        const box = getMovesContainer();
+        if (box) {
+            obs.observe(box, { childList: true, characterData: true, subtree: true });
+        }
+        renderFullTwoColNotation();
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', attach);
+    } else {
+        attach();
+    }
+    setInterval(renderFullTwoColNotation, 500);
 })();
     
 </script>
