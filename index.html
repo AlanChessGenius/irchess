@@ -80,10 +80,12 @@ border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor
 .menu-wrap { width: 100%; max-width: 620px; padding: 20px; margin-top: 30px; }
 
 .panel {
-
-background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px;
-
-padding: 26px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: none;
+}
 
 }
 
@@ -104,14 +106,18 @@ margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
 
 .card {
-
-background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
-
-padding: 16px 10px; text-align: center; cursor: pointer; transition: 0.15s;
-
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 10px;
+    text-align: center;
+    cursor: pointer;
 }
 
-.card:hover { background: var(--bg-card-hover); border-color: var(--accent); transform: translateY(-1px); }
+.card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border);
+}
 
 .card b { font-size: 21px; display: block; margin-bottom: 4px; }
 
@@ -326,7 +332,186 @@ background: var(--bg-main); border: 1px solid var(--border); border-radius: 10px
 padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 10px;
 
 }
+.settings-menu-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 14px 0 18px;
+}
 
+.settings-choice-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--text-main);
+    cursor: pointer;
+}
+
+.settings-choice-btn:hover {
+    background: var(--bg-card-hover);
+}
+
+.settings-choice-title {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 3px;
+}
+
+.settings-choice-sub {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.sub-view {
+    display: none;
+}
+
+.sub-view.active {
+    display: block;
+}
+  .u-field {
+    margin-bottom: 14px;
+}
+
+.u-field-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.u-lock-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 5px;
+}
+
+.u-lock-tag.locked {
+    color: #e6a822;
+    border-color: rgba(230, 168, 34, 0.45);
+}
+
+.input-nick:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    background: var(--bg-card);
+}
+
+.gender-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.gender-opt {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.gender-opt:hover {
+    background: var(--bg-card-hover);
+    color: var(--text-main);
+}
+
+.gender-opt.active {
+    background: var(--bg-card-hover);
+    border-color: var(--accent);
+    color: var(--text-main);
+}
+
+.country-search {
+    width: 100%;
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 8px 10px;
+    border-radius: 8px 8px 0 0;
+    font-size: 13px;
+    outline: none;
+}
+
+.country-list {
+    max-height: 165px;
+    overflow-y: auto;
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+}
+
+.country-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.country-item:last-child {
+    border-bottom: none;
+}
+
+.country-item:hover {
+    background: var(--bg-card);
+}
+
+.country-item.selected {
+    background: var(--bg-card-hover);
+    font-weight: 700;
+    outline: 1px solid var(--accent);
+}
+
+.country-flag {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.bio-textarea {
+    width: 100%;
+    min-height: 76px;
+    max-height: 150px;
+    overflow-y: auto;
+    resize: vertical;
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+}
+
+.user-settings-scroll {
+    max-height: 72vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.u-msg {
+    font-size: 12px;
+    min-height: 16px;
+    margin-bottom: 10px;
+    color: var(--text-muted);
+}
 </style>
 
 </head>
@@ -414,47 +599,46 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
 
 
 <div id="set-ovl" class="ovl" onclick="hd()">
+    <div class="modal" onclick="event.stopPropagation()">
+        <div id="set-home-view" class="sub-view active">
+            <h2>Настройки</h2>
+            <div class="settings-menu-btns">
+                <button class="settings-choice-btn" onclick="openSettingsTab('ui')">
+                    <span class="settings-choice-title">Настройки интерфейса</span>
+                    <span class="settings-choice-sub">Цвет акцента и интерфейс доски</span>
+                </button>
+                <button class="settings-choice-btn" onclick="openUserSettings()">
+                    <span class="settings-choice-title">Настройки пользователя</span>
+                    <span class="settings-choice-sub">Логин, игровой ник, страна, пол и описание</span>
+                </button>
+            </div>
+            <button class="btn btn-secondary" style="width:100%" onclick="hd()">Закрыть</button>
+        </div>
 
-<div class="modal" onclick="event.stopPropagation()">
-
-<h2>Настройки интерфейса</h2>
-
-<div class="set-group">
-
-<span class="set-label">Акцентный цвет</span>
-
-<div class="swatch-row">
-
-<div class="accent-swatch" id="acc-g" style="background:#629924" onclick="stT('g')"></div>
-
-<div class="accent-swatch" id="acc-b" style="background:#3692e7" onclick="stT('b')"></div>
-
-<div class="accent-swatch" id="acc-a" style="background:#bf811d" onclick="stT('a')"></div>
-
-</div>
-
-</div>
-
-<div class="set-group">
-
-<span class="set-label">Стиль доски</span>
-
-<div class="swatch-row">
-
-<div class="board-theme-btn" id="brd-brown" onclick="setBoard('brown')"><div style="flex:1;background:#f0d9b5"></div><div style="flex:1;background:#b58863"></div></div>
-
-<div class="board-theme-btn" id="brd-green" onclick="setBoard('green')"><div style="flex:1;background:#ebecd0"></div><div style="flex:1;background:#779556"></div></div>
-
-<div class="board-theme-btn" id="brd-slate" onclick="setBoard('slate')"><div style="flex:1;background:#dee3e6"></div><div style="flex:1;background:#8ca2ad"></div></div>
-
-</div>
-
-</div>
-
-<button class="btn btn-secondary" style="width:100%" onclick="hd()">Готово</button>
-
-</div>
-
+        <div id="set-ui-view" class="sub-view">
+            <h2>Настройки интерфейса</h2>
+            <div class="set-group">
+                <span class="set-label">Акцентный цвет</span>
+                <div class="swatch-row">
+                    <div class="accent-swatch" id="acc-g" style="background:#629924" onclick="stT('g')"></div>
+                    <div class="accent-swatch" id="acc-b" style="background:#3692e7" onclick="stT('b')"></div>
+                    <div class="accent-swatch" id="acc-a" style="background:#bf811d" onclick="stT('a')"></div>
+                </div>
+            </div>
+            <div class="set-group">
+                <span class="set-label">Интерфейс доски</span>
+                <div class="swatch-row">
+                    <div class="board-theme-btn" id="brd-brown" onclick="setBoard('brown')"><div style="flex:1;background:#f0d9b5"></div><div style="flex:1;background:#b58863"></div></div>
+                    <div class="board-theme-btn" id="brd-green" onclick="setBoard('green')"><div style="flex:1;background:#ebecd0"></div><div style="flex:1;background:#779556"></div></div>
+                    <div class="board-theme-btn" id="brd-slate" onclick="setBoard('slate')"><div style="flex:1;background:#dee3e6"></div><div style="flex:1;background:#8ca2ad"></div></div>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-secondary" style="flex:1" onclick="openSettingsTab('home')">Назад</button>
+                <button class="btn btn-secondary" style="flex:1" onclick="hd()">Готово</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 
@@ -476,31 +660,11 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
 
 
 <div id="p-scr" class="ovl" onclick="hd()">
-
-<div class="modal" onclick="event.stopPropagation()">
-
-<h2>Профиль игрока</h2>
-
-<div class="set-group">
-
-<span class="set-label">Никнейм</span>
-
-<div style="display:flex; gap:8px;">
-
-<input type="text" id="nick-input" class="input-nick" maxlength="18" placeholder="Введите ник">
-
-<button class="btn btn-primary" onclick="saveNick()">Сохранить</button>
-
-</div>
-
-</div>
-
-<div id="p-d" class="stat-box"></div>
-
-<button class="btn btn-secondary" style="width:100%" onclick="hd()">Закрыть</button>
-
-</div>
-
+    <div class="modal" onclick="event.stopPropagation()">
+        <h2>Профиль игрока</h2>
+        <div id="p-d" class="stat-box"></div>
+        <button class="btn btn-secondary" style="width:100%" onclick="hd()">Закрыть</button>
+    </div>
 </div>
 
 
@@ -760,95 +924,105 @@ const mins = parseInt(String(tc || '5+0').split('+').at(0), 10) || 5;
 return mins <= 2 ? 'bullet' : (mins <= 5 ? 'blitz' : 'rapid');
 
 }
+const names = ["Storm", "Ace", "Nova", "Rex", "Shadow", "King", "Wolf", "Alpha", "Titan", "Viper"];
+function getUser() {
+    let u = JSON.parse(localStorage.getItem('ir_user'));
+    if (!u || !u.rating) {
+        const defNick = names[Math.floor(Math.random() * names.length)] + "_" + Math.floor(10 + Math.random() * 89);
+        u = {
+            nick: defNick,
+            displayNick: defNick,
+            login: '',
+            country: 'RU',
+            gender: '',
+            bio: '',
+            rating: { bullet: 1500, blitz: 1500, rapid: 1500 },
+            games: 0, w: 0, l: 0, d: 0
+        };
+        localStorage.setItem('ir_user', JSON.stringify(u));
+    }
+    if (!u.displayNick) u.displayNick = u.nick;
+    return u;
+}
+
+function saveUser(u) {
+    u.nick = u.displayNick || u.nick;
+    localStorage.setItem('ir_user', JSON.stringify(u));
+    refreshMenuUI();
+}
+
+function getCategory(tc) {
+    const mins = parseInt(String(tc || '5+0').split('+')[0], 10) || 5;
+    return mins <= 2 ? 'bullet' : (mins <= 5 ? 'blitz' : 'rapid');
+}
 
 function refreshMenuUI() {
-
-const u = getUser();
-
-document.getElementById('hi').innerText = u.nick;
-
-document.getElementById('rb').innerText = Math.round(u.rating.bullet);
-
-document.getElementById('rl').innerText = Math.round(u.rating.blitz);
-
-document.getElementById('rr').innerText = Math.round(u.rating.rapid);
-
+    const u = getUser();
+    document.getElementById('hi').innerText = u.displayNick || u.nick;
+    document.getElementById('rb').innerText = Math.round(u.rating.bullet);
+    document.getElementById('rl').innerText = Math.round(u.rating.blitz);
+    document.getElementById('rr').innerText = Math.round(u.rating.rapid);
 }
 
 window.onload = () => {
-
-stT(localStorage.getItem('ir_theme') || 'g');
-
-setBoard(localStorage.getItem('ir_board') || 'brown');
-
-refreshMenuUI();
-
+    stT(localStorage.getItem('ir_theme') || 'g');
+    setBoard(localStorage.getItem('ir_board') || 'brown');
+    refreshMenuUI();
 };
 
 function stT(c) {
-
-const map = { g: ['#629924', '#72b02b'], b: ['#3692e7', '#4aa1f3'], a: ['#bf811d', '#d49228'] };
-
-const pair = map[c] || map.g;
-
-document.documentElement.style.setProperty('--accent', pair.at(0));
-
-document.documentElement.style.setProperty('--accent-hover', pair.at(1));
-
-localStorage.setItem('ir_theme', c);
-
-document.querySelectorAll('.accent-swatch').forEach(el => el.classList.remove('active'));
-
-const a = document.getElementById('acc-' + c); if (a) a.classList.add('active');
-
+    const map = { g: ['#629924', '#72b02b'], b: ['#3692e7', '#4aa1f3'], a: ['#bf811d', '#d49228'] };
+    const pair = map[c] || map.g;
+    document.documentElement.style.setProperty('--accent', pair[0]);
+    document.documentElement.style.setProperty('--accent-hover', pair[1]);
+    localStorage.setItem('ir_theme', c);
+    document.querySelectorAll('.accent-swatch').forEach(el => el.classList.remove('active'));
+    const a = document.getElementById('acc-' + c);
+    if (a) a.classList.add('active');
 }
 
 function setBoard(t) {
+    const r = document.documentElement;
+    if (t === 'green') { r.style.setProperty('--sq-l', '#ebecd0'); r.style.setProperty('--sq-d', '#779556'); }
+    else if (t === 'slate') { r.style.setProperty('--sq-l', '#dee3e6'); r.style.setProperty('--sq-d', '#8ca2ad'); }
+    else { r.style.setProperty('--sq-l', '#f0d9b5'); r.style.setProperty('--sq-d', '#b58863'); t = 'brown'; }
+    localStorage.setItem('ir_board', t);
+    document.querySelectorAll('.board-theme-btn').forEach(el => el.classList.remove('active'));
+    const a = document.getElementById('brd-' + t);
+    if (a) a.classList.add('active');
+}
 
-const r = document.documentElement;
-
-if (t === 'green') { r.style.setProperty('--sq-l', '#ebecd0'); r.style.setProperty('--sq-d', '#779556'); }
-
-else if (t === 'slate') { r.style.setProperty('--sq-l', '#dee3e6'); r.style.setProperty('--sq-d', '#8ca2ad'); }
-
-else { r.style.setProperty('--sq-l', '#f0d9b5'); r.style.setProperty('--sq-d', '#b58863'); t = 'brown'; }
-
-localStorage.setItem('ir_board', t);
-
-document.querySelectorAll('.board-theme-btn').forEach(el => el.classList.remove('active'));
-
-const a = document.getElementById('brd-' + t); if (a) a.classList.add('active');
-
+function openSettingsTab(tab) {
+    document.getElementById('set-home-view').classList.toggle('active', tab === 'home');
+    document.getElementById('set-ui-view').classList.toggle('active', tab === 'ui');
 }
 
 function ov(id) {
-
-hd(); document.getElementById(id).style.display = 'flex';
-
-if (id === 'p-scr') {
-
-const u = getUser();
-
-document.getElementById('nick-input').value = u.nick;
-
-document.getElementById('p-d').innerHTML = '<b>Партий:</b> ' + u.games + ' (' + u.w + 'W / ' + u.l + 'L / ' + u.d + 'D)<br><b>Bullet:</b> ' + Math.round(u.rating.bullet) + ' | <b>Blitz:</b> ' + Math.round(u.rating.blitz) + ' | <b>Rapid:</b> ' + Math.round(u.rating.rapid);
-
+    hd();
+    document.getElementById(id).style.display = 'flex';
+    if (id === 'set-ovl') {
+        openSettingsTab('home');
+    }
+    if (id === 'p-scr') {
+        const u = getUser();
+        const genderMap = { male: 'Мужской', female: 'Женский', none: 'Не указан' };
+        const countryInfo = (typeof getCountryDisplay === 'function') ? getCountryDisplay(u.country) : (u.country || 'Не выбрана');
+        const bioHtml = u.bio ? `<br><b>О себе:</b> ${u.bio.replace(/</g, '&lt;')}` : '';
+        document.getElementById('p-d').innerHTML =
+            `<b>Игровой ник:</b> ${u.displayNick || u.nick}<br>` +
+            `<b>Логин:</b> ${u.login || 'Не задан'}<br>` +
+            `<b>Страна:</b> ${countryInfo}<br>` +
+            `<b>Пол:</b> ${genderMap[u.gender] || 'Не указан'}` +
+            bioHtml +
+            `<hr style="border:0;border-top:1px solid var(--border);margin:8px 0;">` +
+            `<b>Партий:</b> ${u.games} (${u.w}W / ${u.l}L / ${u.d}D)<br>` +
+            `<b>Bullet:</b> ${Math.round(u.rating.bullet)} | <b>Blitz:</b> ${Math.round(u.rating.blitz)} | <b>Rapid:</b> ${Math.round(u.rating.rapid)}`;
+    }
 }
 
+function hd() {
+    document.querySelectorAll('.ovl').forEach(o => o.style.display = 'none');
 }
-
-function hd() { document.querySelectorAll('.ovl').forEach(o => o.style.display = 'none'); }
-
-function saveNick() {
-
-const val = document.getElementById('nick-input').value.trim();
-
-if (!val) return;
-
-const u = getUser(); u.nick = val.slice(0, 18); saveUser(u); ov('p-scr');
-
-}
-
 function startSearch(tc) {
 
 const u = getUser(); activeTimeControl = tc;
