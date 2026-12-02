@@ -586,8 +586,8 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
 
     .moves-two-col {
     display: grid;
-    grid-template-columns: 36px 1fr 1fr;
-    gap: 4px 10px;
+    grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3px 8px;
     align-items: center;
     font-size: 14px;
     padding: 8px 10px;
@@ -602,10 +602,11 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
 }
 
 .moves-two-col .move-san {
-    padding: 4px 8px;
-    border-radius: 6px;
+    padding: 3px 6px;
+    border-radius: 5px;
     cursor: pointer;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .moves-two-col .move-san:hover {
@@ -2400,6 +2401,140 @@ setInterval(renderTwoColumnNotation, 350);
 }
 
 setInterval(renderActiveMoveBadge, 250);
+
+    let __lastNotationKey = '';
+
+function renderTwoColumnNotationSafe() {
+    if (typeof game === 'undefined' || !game || typeof game.history !== 'function') return;
+    const movesBox = document.querySelector('#moves-list, #move-list, #notation, .moves-list, .notation-box, .move-history');
+    if (!movesBox) return;
+
+    const inAnalysis = (typeof isAnalysis !== 'undefined' && isAnalysis);
+    if (inAnalysis && movesBox.dataset.analysisManaged === '1') return;
+
+    const hist = game.history();
+    const step = (typeof analysisStep !== 'undefined') ? analysisStep : -1;
+    const key = `${hist.length}|${step}|${inAnalysis ? 1 : 0}|${movesBox.children.length}`;
+    if (key === __lastNotationKey && movesBox.classList.contains('moves-two-col')) return;
+    __lastNotationKey = key;
+
+    movesBox.classList.add('moves-two-col');
+    let html = '';
+    for (let i = 0; i < hist.length; i += 2) {
+        const moveNo = Math.floor(i / 2) + 1;
+        const wMove = hist[i] || '';
+        const bMove = hist[i + 1] || '';
+        const wIdx = i + 1;
+        const bIdx = i + 2;
+        const wActive = (step === wIdx) ? ' active-move' : '';
+        const bActive = (step === bIdx) ? ' active-move' : '';
+
+        html += `<span class="move-num">${moveNo}.</span>`;
+        html += `<span class="move-san${wActive}" onclick="if(typeof goToMove==='function')goToMove(${wIdx})">${wMove}</span>`;
+        html += `<span class="move-san${bActive}">${bMove ? `<span onclick="if(typeof goToMove==='function')goToMove(${bIdx})">${bMove}</span>` : ''}</span>`;
+    }
+    movesBox.innerHTML = html;
+    movesBox.scrollTop = movesBox.scrollHeight;
+}
+
+setInterval(renderTwoColumnNotationSafe, 400);
+
+    function renderPieceBadgeOnBoard() {
+    document.querySelectorAll('.ir-board-move-badge').forEach(el => el.remove());
+
+    if (typeof isAnalysis === 'undefined' || !isAnalysis) return;
+    if (typeof BADGES === 'undefined' || typeof moveMarks === 'undefined' || typeof analysisStep === 'undefined') return;
+    if (!Array.isArray(analysisMoves) || analysisStep <= 0) return;
+
+    const markKey = moveMarks[analysisStep];
+    const badge = markKey ? BADGES[markKey] : null;
+    if (!badge) return;
+
+    const mv = analysisMoves[analysisStep - 1];
+    const targetSquare = mv && (mv.to || (typeof mv === 'string' && mv.slice(2, 4)));
+    if (!targetSquare) return;
+
+    const sqEl = document.querySelector(
+        `[data-square="${targetSquare}"], [data-sq="${targetSquare}"], .square-${targetSquare}, #sq-${targetSquare}`
+    );
+    if (!sqEl) return;
+
+    const pos = getComputedStyle(sqEl).position;
+    if (pos === 'static') sqEl.style.position = 'relative';
+
+    const tag = document.createElement('span');
+    tag.className = 'ir-board-move-badge';
+    tag.textContent = badge.icon || '★';
+    tag.title = badge.label || markKey;
+    tag.style.cssText = [
+        'position:absolute',
+        'top:2px',
+        'right:2px',
+        'z-index:25',
+        'min-width:18px',
+        'height:18px',
+        'padding:0 4px',
+        'border-radius:999px',
+        'display:inline-flex',
+        'align-items:center',
+        'justify-content:center',
+        'font-size:11px',
+        'font-weight:700',
+        'line-height:1',
+        'color:#fff',
+        `background:${badge.color || '#222'}`,
+        'box-shadow:0 1px 4px rgba(0,0,0,0.6)',
+        'pointer-events:none'
+    ].join(';');
+
+    sqEl.appendChild(tag);
+}
+
+setInterval(renderPieceBadgeOnBoard, 250);
+
+    function styleAndFixUserSettingsBtn() {
+    const ovl = document.getElementById('set-ovl');
+    if (!ovl) return;
+
+    const allEls = ovl.querySelectorAll('button, div, a');
+    for (const el of allEls) {
+        const directText = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (directText.startsWith('Настройки пользователя') && directText.length < 120) {
+            const box = el.closest('button') || el;
+            box.style.display = 'block';
+            box.style.width = '100%';
+            box.style.marginTop = '10px';
+            box.style.padding = '14px 16px';
+            box.style.borderRadius = '10px';
+            box.style.border = '1px solid rgba(255,255,255,0.14)';
+            box.style.background = 'rgba(255,255,255,0.04)';
+            box.style.cursor = 'pointer';
+            box.style.position = 'relative';
+            box.style.zIndex = '5';
+
+            box.onclick = function (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                if (typeof ensureUserSettingsView === 'function') ensureUserSettingsView();
+                if (typeof window.openUserSettings === 'function') {
+                    window.openUserSettings();
+                }
+                const home = document.getElementById('set-home-view');
+                const ui = document.getElementById('set-ui-view');
+                const user = document.getElementById('set-user-view');
+                if (home) home.classList.remove('active');
+                if (ui) ui.classList.remove('active');
+                if (user) {
+                    user.classList.add('active');
+                    user.style.display = 'block';
+                }
+            };
+            break;
+        }
+    }
+}
+
+setInterval(styleAndFixUserSettingsBtn, 400);
     
 </script>
 
