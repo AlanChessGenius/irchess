@@ -1429,57 +1429,110 @@ analysisMoves = game.history({ verbose: true });
 }
 
 function render() {
+  const b = document.getElementById('board');
+  if (!b || !game) return;
+  b.innerHTML = '';
 
-const b = document.getElementById('board'); b.innerHTML = ''; const pos = game.board();
+  const pos = game.board();
+  const targets = new Set();
+  if (sel) {
+    game.moves({ square: sel, verbose: true }).forEach(m => targets.add(m.to));
+  }
 
-const targets = new Set();
+  let rows = [0, 1, 2, 3, 4, 5, 6, 7];
+  let cols = [0, 1, 2, 3, 4, 5, 6, 7];
+  if (myColor === 'b') {
+    rows = rows.slice().reverse();
+    cols = cols.slice().reverse();
+  }
 
-if (sel) game.moves({ square: sel, verbose: true }).forEach(m => targets.add(m.to));
+  const inCheck = typeof game.in_check === 'function' ? game.in_check() : false;
+  const turn = typeof game.turn === 'function' ? game.turn() : 'w';
 
-let rows = [], cols = [];
+  for (let r of rows) {
+    for (let c of cols) {
+      const s = pos[r] && pos[r][c];
+      const id = String.fromCharCode(97 + c) + (8 - r);
+      const d = document.createElement('div');
 
-for (let k = 0; k < 8; k++) { rows.push(k); cols.push(k); }
+      const isL = lastMove && (lastMove.from === id || lastMove.to === id);
+      d.className =
+        'sq ' +
+        ((r + c) % 2 === 0 ? 'w-s' : 'b-s') +
+        (sel === id ? ' sel' : '') +
+        (isL ? ' last-mv' : '');
+      d.dataset.id = id;
 
-if (myColor === 'b') { rows.reverse(); cols.reverse(); }
+      if (inCheck && s && s.type === 'k' && s.color === turn) {
+        d.classList.add('chk');
+      }
 
-for (let r of rows) {
+      if (s && draggingFrom !== id) {
+        const img = document.createElement('img');
+        img.src = 'pieces/' + s.color + s.type + '.png';
+        img.className = 'p-i';
+        d.onmousedown = (e) => startDrag(e, id, img);
+        d.appendChild(img);
+      }
 
-for (let c of cols) {
+      if (targets.has(id)) {
+        const mk = document.createElement('div');
+        mk.className = s ? 'legal-cap' : 'legal-dot';
+        d.appendChild(mk);
+      }
 
-const s = pos[r][c], id = String.fromCharCode(97 + c) + (8 - r), d = document.createElement('div');
+      if (isAnalysis && lastMove && lastMove.to === id && Array.isArray(moveMarks) && moveMarks[analysisStep]) {
+        const mk = moveMarks[analysisStep];
+        const bdg = document.createElement('div');
+        bdg.className = 'move-badge';
+        if (mk.color) bdg.style.background = mk.color;
+        if (mk.icon) bdg.innerText = mk.icon;
+        d.appendChild(bdg);
+      }
 
-const isL = lastMove && (lastMove.from === id || lastMove.to === id);
+      d.onclick = () => squareClick(id);
+      b.appendChild(d);
+    }
+  }
 
-d.className = 'sq ' + ((r + c) % 2 === 0 ? 'w-s' : 'b-s') + (sel === id ? ' sel' : '') + (isL ? ' last-mv' : '');
+  if (isAnalysis && bestArrow && typeof drawBestArrow === 'function') {
+    try { drawBestArrow(b, bestArrow); } catch (_) {}
+  }
 
-d.dataset.id = id;
+  const box = document.getElementById('moves-list');
+  if (box) {
+    const hist = isAnalysis && Array.isArray(analysisMoves)
+      ? analysisMoves.map(m => m && m.san).filter(Boolean)
+      : game.history();
 
-if (game.in_check() && s && s.type === 'k' && s.color === game.turn()) d.classList.add('chk');
+    let html = '';
+    const marks = Array.isArray(moveMarks) ? moveMarks : [];
 
-if (s && draggingFrom !== id) {
+    for (let i = 0; i < hist.length; i += 2) {
+      const m1 = marks[i + 1];
+      const m2 = marks[i + 2];
+      const tag1 = m1 && m1.icon ? ' ' + m1.icon + ' ' : '';
+      const tag2 = m2 && m2.icon ? ' ' + m2.icon + ' ' : '';
+      const c1 = isAnalysis && analysisStep === i + 1 ? 'mv-cell mv-active' : 'mv-cell';
+      const c2 = isAnalysis && analysisStep === i + 2 ? 'mv-cell mv-active' : 'mv-cell';
+      const clk1 = isAnalysis ? 'onclick="goToMove(' + (i + 1) + ')"' : '';
+      const clk2 = isAnalysis && hist[i + 1] ? 'onclick="goToMove(' + (i + 2) + ')"' : '';
 
-const img = document.createElement('img'); img.src = 'pieces/' + s.color + s.type + '.png'; img.className = 'p-i';
+      html +=
+        '<div class="mv-row">' +
+        '<span class="mv-num">' + (i / 2 + 1) + '.</span>' +
+        '<span class="' + c1 + '" ' + clk1 + '>' + (hist[i] || '') + tag1 + '</span>' +
+        '<span class="' + c2 + '" ' + clk2 + '>' + (hist[i + 1] || '') + tag2 + '</span>' +
+        '</div>';
+    }
 
-d.onmousedown = (e) => startDrag(e, id, img); d.appendChild(img);
+    box.innerHTML = html;
+    if (!isAnalysis) box.scrollTop = box.scrollHeight;
+  }
 
-}
-
-if (targets.has(id)) { const mk = document.createElement('div'); mk.className = s ? 'legal-cap' : 'legal-dot'; d.appendChild(mk); }
-
-if (isAnalysis && lastMove && lastMove.to === id && moveMarks[analysisStep]) {
-
-const mk = moveMarks[analysisStep];
-
-const bdg = document.createElement('div');
-
-bdg.className = 'move-badge';
-
-bdg.style.background = mk.color;
-
-bdg.innerText = mk.icon;
-
-d.appendChild(bdg);
-
+  if (typeof updateClocksUI === 'function') {
+    try { updateClocksUI(); } catch (_) {}
+  }
 }
 
 d.onclick = () => squareClick(id); b.appendChild(d);
