@@ -1634,11 +1634,12 @@ const clk2 = isAnalysis && hist[i + 1] ? 'onclick="goToMove(' + (i + 2) + ')"' :
 
 html += '<div class="mv-row"><span class="mv-num">' + (i / 2 + 1) + '.</span><span class="' + c1 + '" ' + clk1 + '>' + (hist[i] || '') + tag1 + '</span><span class="' + c2 + '" ' + clk2 + '>' + (hist[i + 1] || '') + tag2 + '</span></div>';
 }
-
-if (box) { box.innerHTML = html; if (!isAnalysis) box.scrollTop = box.scrollHeight; } if (typeof updateClocksUI === 'function') updateClocksUI();
-
+  if (box) {
+    box.innerHTML = html;
+    if (!isAnalysis) box.scrollTop = box.scrollHeight;
+  }
+  if (typeof updateClocksUI === 'function') updateClocksUI();
 }
-
 function canControl(p) { return p && !gameFinished && p.color === game.turn() && (isOffline || game.turn() === myColor); }
 
 function tryMove(from, to) {
