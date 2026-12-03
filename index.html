@@ -877,6 +877,392 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
   pointer-events: auto;
   cursor: pointer;
 }
+
+    /* === ФИКС КЛИКОВ И СЛОЁВ МОДАЛОК / ПРОФИЛЯ / НАСТРОЕК === */
+header,
+.topbar,
+.navbar,
+[class*="header"],
+[class*="nav"] {
+  position: relative;
+  z-index: 60;
+}
+
+header button,
+.topbar button,
+.navbar button,
+[class*="header"] button,
+[class*="nav"] button {
+  position: relative;
+  z-index: 65;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+.modal,
+.modal-backdrop,
+.settings-modal,
+.profile-modal,
+#settings-modal,
+#profile-modal,
+#settings-scr,
+#profile-scr,
+[id*="settings"],
+[id*="profile"] {
+  z-index: 120 !important;
+  pointer-events: auto !important;
+}
+
+.modal button,
+.settings-modal button,
+.profile-modal button,
+[id*="settings"] button,
+[id*="profile"] button,
+[class*="tab"] {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+[style*="display: none"],
+[style*="display:none"],
+.hidden,
+.is-hidden {
+  pointer-events: none !important;
+}
+
+/* === ДВУХСЛОЙНАЯ КОМПОЗИЦИЯ МЕНЮ (ПРАВАЯ ПАНЕЛЬ + ЛЕВАЯ "ЗАДАЧИ" ПОД НЕЙ) === */
+.ir-dual-stage {
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - 76px);
+  padding: 24px 0 36px;
+  overflow-x: clip;
+  box-sizing: border-box;
+}
+
+/* Левая плашка "Задачи" — уходит левым краем к границе и заходит под правую панель */
+.ir-puzzles-backpanel {
+  position: relative;
+  z-index: 10;
+  width: min(560px, 56vw);
+  margin-left: 16px;
+  padding: 22px 26px;
+  border-radius: 18px;
+  background: rgba(58, 62, 70, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+  color: #cfd5df;
+  transition: opacity 0.2s ease, filter 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  box-sizing: border-box;
+}
+
+/* Когда активна "Быстрая игра", плашка задач приглушена и уходит под правую панель */
+.ir-dual-stage.mode-quick .ir-puzzles-backpanel {
+  opacity: 0.52;
+  filter: saturate(0.55);
+}
+
+/* Правая большая плашка — занимает правый край и заходит примерно на 20% от центра влево */
+.ir-main-rightpanel {
+  position: relative;
+  z-index: 20;
+  margin-left: auto;
+  margin-top: -250px;
+  margin-right: 0;
+  width: calc(70% + 140px);
+  max-width: 1180px;
+  min-width: 540px;
+  padding: 26px 32px;
+  border-radius: 22px 0 0 22px;
+  background: rgba(24, 27, 33, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-right: none;
+  box-shadow: -18px 20px 55px rgba(0, 0, 0, 0.55);
+  box-sizing: border-box;
+}
+
+/* Квадратики-переключатели "Быстрая игра" и "Задачи" */
+.ir-mode-switcher {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.ir-switch-square {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 128px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 6px; /* чёткий квадратик со слегка скруглёнными углами */
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+  color: #aeb6c2;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ir-switch-square:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+
+.ir-switch-square.is-active {
+  border: 2.5px solid #f5b942;
+  background: rgba(245, 185, 66, 0.14);
+  color: #fff3d6;
+  box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.18);
+}
+
+/* Настройки сложности в задачах (+100, +200, +300, +600) */
+.ir-diff-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+
+.ir-diff-btn {
+  padding: 11px 8px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e6ebf2;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ir-diff-btn.active {
+  border-color: #f5b942;
+  background: rgba(245, 185, 66, 0.2);
+  color: #ffe8b0;
+}
+
+.ir-primary-btn {
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #f5b942, #e09b24);
+  color: #16181d;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.ir-primary-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+/* === ЭКРАН РЕШЕНИЯ ЗАДАЧ (ЦЕНТРАЛЬНАЯ ДОСКА БЕЗ ЧАСОВ + ЛЕНТА ПЛАШЕК) === */
+#ir-puzzle-arena {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: #14171c;
+  color: #f3f5f8;
+  padding: 20px 28px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+#ir-puzzle-arena.is-open {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ir-puzzle-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1160px;
+  width: 100%;
+  margin: 0 auto 12px;
+}
+
+.ir-puzzle-workspace {
+  display: grid;
+  grid-template-columns: 1fr auto 280px;
+  align-items: center;
+  gap: 24px;
+  max-width: 1220px;
+  width: 100%;
+  margin: auto;
+}
+
+.ir-puzzle-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+#ir-puzzle-board {
+  display: grid;
+  grid-template-columns: repeat(8, 68px);
+  grid-template-rows: repeat(8, 68px);
+  border: 3px solid #2b303a;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
+}
+
+.ir-p-sq {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ir-p-sq.light {
+  background: #ebecd0;
+  color: #1c1f24;
+}
+
+.ir-p-sq.dark {
+  background: #779556;
+  color: #1c1f24;
+}
+
+.ir-p-sq.last-move {
+  box-shadow: inset 0 0 0 4px #f5b942, inset 0 0 18px rgba(245, 185, 66, 0.65);
+  background-color: rgba(245, 199, 61, 0.58) !important;
+}
+
+.ir-p-sq.selected {
+  outline: 3px solid #2b8af6;
+  outline-offset: -3px;
+}
+
+.ir-p-sq.hint-best {
+  box-shadow: inset 0 0 0 4px #22c55e, inset 0 0 22px rgba(34, 197, 94, 0.7);
+}
+
+.ir-p-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(20, 23, 28, 0.35);
+  pointer-events: none;
+}
+
+/* Правая боковая колонка: плашки результатов в ряд и кнопки действий */
+.ir-puzzle-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.ir-streak-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.ir-result-chip {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+
+.ir-result-chip.win {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: rgba(34, 197, 94, 0.55);
+  color: #86efac;
+}
+
+.ir-result-chip.fail {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.6);
+  color: #fca5a5;
+}
+
+.ir-sec-btn {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3f5f8;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ir-sec-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Встроенный профиль/настройки фолбэк-окно, если родное окно в коде не открывалось */
+#ir-fallback-drawer {
+  display: none;
+  position: fixed;
+  top: 68px;
+  right: 20px;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  z-index: 150;
+  background: #1b1f27;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  color: #f3f5f8;
+}
+
+#ir-fallback-drawer.is-open {
+  display: block;
+}
+
+@media (max-width: 960px) {
+  .ir-main-rightpanel {
+    width: calc(100% - 24px);
+    min-width: 0;
+    margin-top: 16px;
+    margin-left: 12px;
+    border-radius: 18px;
+    border-right: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .ir-puzzles-backpanel {
+    width: calc(100% - 24px);
+    margin-left: 12px;
+  }
+  .ir-puzzle-workspace {
+    grid-template-columns: 1fr;
+  }
+  #ir-puzzle-board {
+    grid-template-columns: repeat(8, 44px);
+    grid-template-rows: repeat(8, 44px);
+  }
+  .ir-p-sq {
+    font-size: 30px;
+  }
+}
     
 </style>
 
@@ -3430,6 +3816,757 @@ setInterval(styleAndFixUserSettingsBtn, 400);
   document.addEventListener('click', function () {
     requestAnimationFrame(syncInteractiveLayers);
   }, true);
+})();
+</script>
+
+    <script>
+(function () {
+  const STORAGE_KEY = 'irchess_puzzles_state_v1';
+
+  const DEFAULT_STATE = {
+    rating: 1200,
+    solvedCount: 0,
+    attemptedCount: 0,
+    difficulty: 100, // 100, 200, 300, 600
+    historyChips: [] // [{ type: 'win' | 'fail', delta: '+12' | '-7' }]
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return Object.assign({}, DEFAULT_STATE);
+      const parsed = JSON.parse(raw);
+      return Object.assign({}, DEFAULT_STATE, parsed, {
+        historyChips: Array.isArray(parsed.historyChips) ? parsed.historyChips : []
+      });
+    } catch (_) {
+      return Object.assign({}, DEFAULT_STATE);
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function getPuzzleLevel(rating) {
+    if (rating >= 2200) return 'Гроссмейстер тактики';
+    if (rating >= 1850) return 'Мастер расчёта';
+    if (rating >= 1550) return 'Уверенный тактик';
+    if (rating >= 1300) return 'Практикующий';
+    return 'Новичок';
+  }
+
+  const state = loadState();
+
+  // Библиотека тактических задач (поддерживает 1-ходовые и 2-ходовые решения)
+  // Координаты: row 0 = 8-я горизонталь, row 7 = 1-я горизонталь; col 0 = a, col 7 = h
+  const PUZZLES = [
+    {
+      id: 'p1',
+      diff: 100,
+      title: 'Мат на последнем ряду',
+      turn: 'w',
+      lastMove: { from: [1, 4], to: [3, 4] }, // e7-e5
+      board: [
+        [null, null, null, null, null, 'r', 'k', null],
+        [null, null, null, null, null, 'p', 'p', 'p'],
+        [null, null, null, null, null, null, null, null],
+        [null, null, null, null, 'p', null, null, null],
+        [null, null, null, null, null, null, null, null],
+        [null, null, null, null, null, null, null, null],
+        ['P', 'P', 'P', null, null, 'P', 'P', 'P'],
+        [null, null, null, 'R', null, null, 'K', null]
+      ],
+      // Правильная последовательность: ход игрока -> ответ соперника -> ход игрока
+      solution: [
+        { from: [7, 3], to: [0, 3] }, // Rd1-d8#
+      ]
+    },
+    {
+      id: 'p2',
+      diff: 200,
+      title: 'Двойной удар коня',
+      turn: 'w',
+      lastMove: { from: [0, 3], to: [0, 4] }, // Qd8-e8
+      board: [
+        [null, null, null, null, 'q', null, 'k', null],
+        [null, null, null, null, null, 'p', 'p', 'p'],
+        [null, null, null, null, null, null, null, null],
+        [null, null, null, null, 'N', null, null, null],
+        [null, null, null, null, null, null, null, null],
+        [null, null, null, null, null, null, null, null],
+        ['P', 'P', 'P', null, null, 'P', 'P', 'P'],
+        [null, null, null, null, null, null, 'K', null]
+      ],
+      solution: [
+        { from: [3, 4], to: [1, 6] }, // Nf5-g7+ (вилка на короля и ферзя)
+      ]
+    },
+    {
+      id: 'p3',
+      diff: 300,
+      title: 'Связка и атака в два хода',
+      turn: 'w',
+      lastMove: { from: [1, 3], to: [2, 3] }, // d7-d6
+      board: [
+        ['r', null, 'b', 'q', null, 'r', 'k', null],
+        ['p', 'p', 'p', null, null, 'p', 'p', 'p'],
+        [null, null, null, 'p', null, null, null, null],
+        [null, null, null, null, 'P', null, null, null],
+        [null, null, 'B', null, null, null, null, null],
+        [null, null, 'N', null, null, null, null, null],
+        ['P', 'P', 'P', 'P', null, 'P', 'P', 'P'],
+        ['R', null, 'B', 'Q', null, 'R', 'K', null]
+      ],
+      solution: [
+        { from: [4, 2], to: [1, 5] }, // Bxf7+!
+        { from: [0, 6], to: [1, 5] }, // ...Kxf7
+        { from: [3, 4], to: [2, 4] }  // e4-e5 (открытие / атака)
+      ]
+    },
+    {
+      id: 'p4',
+      diff: 600,
+      title: 'Жертва ферзя и матовая сеть',
+      turn: 'w',
+      lastMove: { from: [0, 5], to: [0, 3] }, // Rf8-d8
+      board: [
+        [null, null, null, 'r', null, null, 'k', null],
+        [null, null, null, null, null, 'p', 'p', 'p'],
+        [null, null, null, null, null, null, 'Q', null],
+        [null, null, null, null, null, null, null, null],
+        [null, null, null, null, null, null, null, null],
+        [null, null, null, null, null, null, null, null],
+        [null, null, null, null, null, 'P', 'P', 'P'],
+        [null, null, null, null, null, 'R', 'K', null]
+      ],
+      solution: [
+        { from: [2, 6], to: [1, 6] }, // Qxg7+!
+        { from: [0, 6], to: [1, 6] }, // ...Kxg7
+        { from: [7, 5], to: [1, 5] }  // Rf1-f7+!
+      ]
+    }
+  ];
+
+  const GLYPHS = {
+    wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
+    bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟'
+  };
+
+  function cloneBoard(b) {
+    return b.map(row => row.slice());
+  }
+
+  function getPieceInfo(cell) {
+    if (!cell) return null;
+    return { color: cell[0] === cell[0].toLowerCase() ? 'b' : 'w', type: cell.toUpperCase() };
+  }
+
+  function isLegalPseudoMove(board, from, to, turn) {
+    const [r1, c1] = from;
+    const [r2, c2] = to;
+    if (r1 === r2 && c1 === c2) return false;
+    if (r2 < 0 || r2 > 7 || c2 < 0 || c2 > 7) return false;
+
+    const p = getPieceInfo(board[r1][c1]);
+    if (!p || p.color !== turn) return false;
+
+    const target = getPieceInfo(board[r2][c2]);
+    if (target && target.color === turn) return false;
+
+    const dr = r2 - r1;
+    const dc = c2 - c1;
+    const adr = Math.abs(dr);
+    const adc = Math.abs(dc);
+
+    if (p.type === 'N') {
+      return (adr === 2 && adc === 1) || (adr === 1 && adc === 2);
+    }
+    if (p.type === 'K') {
+      return adr <= 1 && adc <= 1;
+    }
+    if (p.type === 'B' || p.type === 'R' || p.type === 'Q') {
+      const diag = adr === adc;
+      const straight = r1 === r2 || c1 === c2;
+      if (p.type === 'B' && !diag) return false;
+      if (p.type === 'R' && !straight) return false;
+      if (p.type === 'Q' && !diag && !straight) return false;
+
+      const stepR = dr === 0 ? 0 : dr / adr;
+      const stepC = dc === 0 ? 0 : dc / adc;
+      let cr = r1 + stepR;
+      let cc = c1 + stepC;
+      while (cr !== r2 || cc !== c2) {
+        if (board[cr][cc]) return false;
+        cr += stepR;
+        cc += stepC;
+      }
+      return true;
+    }
+    if (p.type === 'P') {
+      const dir = p.color === 'w' ? -1 : 1;
+      const startRow = p.color === 'w' ? 6 : 1;
+      if (dc === 0 && !target) {
+        if (dr === dir) return true;
+        if (r1 === startRow && dr === 2 * dir && !board[r1 + dir][c1]) return true;
+      }
+      if (adc === 1 && dr === dir && target) {
+        return true;
+      }
+      return false;
+    }
+    return false;
+  }
+
+  function applyMoveOnBoard(board, from, to) {
+    const next = cloneBoard(board);
+    const piece = next[from[0]][from[1]];
+    next[to[0]][to[1]] = piece;
+    next[from[0]][from[1]] = null;
+    return next;
+  }
+
+  // === СОЗДАНИЕ ИНТЕРФЕЙСА ЗАДАЧ И ФОЛБЭК-ОКНА ===
+  function ensurePuzzleDom() {
+    if (document.getElementById('ir-puzzle-arena')) return;
+
+    const arena = document.createElement('div');
+    arena.id = 'ir-puzzle-arena';
+    arena.innerHTML = `
+      <div class="ir-puzzle-topbar">
+        <div>
+          <strong id="ir-pz-title" style="font-size:18px;">Задача</strong>
+          <span id="ir-pz-meta" style="margin-left:12px; color:#f5b942; font-weight:700;"></span>
+        </div>
+        <button type="button" class="ir-sec-btn" id="ir-pz-exit">Выход</button>
+      </div>
+
+      <div class="ir-puzzle-workspace">
+        <div style="opacity:0.75; font-size:14px; line-height:1.5;">
+          <div style="font-weight:700; margin-bottom:6px;">Правила тренировки</div>
+          <div>• Найдите единственный точный ход (или цепочку ходов).</div>
+          <div>• Ошибочный ход откатывается назад и списывает немного рейтинга.</div>
+          <div>• После ошибки можно посмотреть решение и перейти далее.</div>
+        </div>
+
+        <div class="ir-puzzle-center">
+          <div id="ir-puzzle-board"></div>
+          <div id="ir-pz-status" style="min-height:24px; font-weight:700; color:#e6ebf2;"></div>
+        </div>
+
+        <div class="ir-puzzle-side">
+          <div style="display:flex; justify-content:space-between; font-size:13px; color:#b8c0cc;">
+            <span>Рейтинг задач: <strong id="ir-pz-rating" style="color:#fff;"></strong></span>
+            <span id="ir-pz-level" style="color:#f5b942;"></span>
+          </div>
+
+          <div class="ir-streak-row" id="ir-pz-chips"></div>
+
+          <button type="button" class="ir-sec-btn" id="ir-pz-show-sol">Посмотреть решение</button>
+          <button type="button" class="ir-primary-btn" id="ir-pz-next">Далее</button>
+        </div>
+      </div>
+
+      <div style="height:10px;"></div>
+    `;
+    document.body.appendChild(arena);
+
+    const drawer = document.createElement('div');
+    drawer.id = 'ir-fallback-drawer';
+    drawer.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong id="ir-drawer-title">Профиль</strong>
+        <button type="button" id="ir-drawer-close" class="ir-sec-btn" style="padding:4px 10px;">✕</button>
+      </div>
+      <div id="ir-drawer-body" style="font-size:14px; line-height:1.6;"></div>
+    `;
+    document.body.appendChild(drawer);
+
+    document.getElementById('ir-drawer-close').addEventListener('click', () => {
+      drawer.classList.remove('is-open');
+    });
+  }
+
+  // === СТРОИМ ДВУХСЛОЙНОЕ МЕНЮ + ВКЛАДКУ ЗАДАЧ ===
+  function setupLobbyLayout() {
+    ensurePuzzleDom();
+
+    const lobby = document.getElementById('lobby-scr') || document.querySelector('.lobby-screen, #menu-scr, .menu-screen');
+    if (!lobby || lobby.dataset.irEnhanced === '1') return;
+    lobby.dataset.irEnhanced = '1';
+
+    const stage = document.createElement('div');
+    stage.className = 'ir-dual-stage mode-quick';
+    stage.id = 'ir-dual-stage';
+
+    // Левая задняя плашка "Задачи"
+    const backPanel = document.createElement('div');
+    backPanel.className = 'ir-puzzles-backpanel';
+    backPanel.id = 'ir-puzzles-backpanel';
+    backPanel.innerHTML = `
+      <div class="ir-mode-switcher">
+        <button type="button" class="ir-switch-square" id="ir-tab-puzzles">Задачи</button>
+        <button type="button" class="ir-switch-square is-active" id="ir-tab-quick">Быстрая игра</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+        <h3 style="margin:0; font-size:20px;">Тактические задачи</h3>
+        <span style="font-size:13px; color:#f5b942; font-weight:700;">
+          Рейтинг: <span id="ir-lobby-pz-rating">${state.rating}</span>
+        </span>
+      </div>
+      <div style="font-size:13px; color:#b8c0cc; margin-top:4px;">
+        Уровень: <strong id="ir-lobby-pz-level">${getPuzzleLevel(state.rating)}</strong> · Решено: <strong id="ir-lobby-pz-solved">${state.solvedCount}</strong>
+      </div>
+
+      <div class="ir-diff-row" id="ir-diff-row">
+        ${[100, 200, 300, 600].map(d => `
+          <button type="button" class="ir-diff-btn ${state.difficulty === d ? 'active' : ''}" data-diff="${d}">+${d}</button>
+        `).join('')}
+      </div>
+
+      <button type="button" class="ir-primary-btn" id="ir-start-puzzle-btn">Начать задачу</button>
+    `;
+
+    // Правая большая плашка — переносим внутрь существующий контент лобби
+    const rightPanel = document.createElement('div');
+    rightPanel.className = 'ir-main-rightpanel';
+    rightPanel.id = 'ir-main-rightpanel';
+
+    const switcherInRight = document.createElement('div');
+    switcherInRight.className = 'ir-mode-switcher';
+    switcherInRight.innerHTML = `
+      <button type="button" class="ir-switch-square is-active" id="ir-right-tab-quick">Быстрая игра</button>
+      <button type="button" class="ir-switch-square" id="ir-right-tab-puzzles">Задачи</button>
+    `;
+    rightPanel.appendChild(switcherInRight);
+
+    while (lobby.firstChild) {
+      rightPanel.appendChild(lobby.firstChild);
+    }
+
+    stage.appendChild(backPanel);
+    stage.appendChild(rightPanel);
+    lobby.appendChild(stage);
+
+    function setLobbyMode(mode) {
+      const isPuzzles = mode === 'puzzles';
+      stage.classList.toggle('mode-puzzles', isPuzzles);
+      stage.classList.toggle('mode-quick', !isPuzzles);
+
+      document.getElementById('ir-tab-puzzles').classList.toggle('is-active', isPuzzles);
+      document.getElementById('ir-right-tab-puzzles').classList.toggle('is-active', isPuzzles);
+      document.getElementById('ir-tab-quick').classList.toggle('is-active', !isPuzzles);
+      document.getElementById('ir-right-tab-quick').classList.toggle('is-active', !isPuzzles);
+
+      backPanel.style.opacity = isPuzzles ? '1' : '0.52';
+      backPanel.style.filter = isPuzzles ? 'none' : 'saturate(0.55)';
+      backPanel.style.zIndex = isPuzzles ? '25' : '10';
+      rightPanel.style.zIndex = isPuzzles ? '10' : '20';
+    }
+
+    document.getElementById('ir-tab-puzzles').addEventListener('click', () => setLobbyMode('puzzles'));
+    document.getElementById('ir-right-tab-puzzles').addEventListener('click', () => setLobbyMode('puzzles'));
+    document.getElementById('ir-tab-quick').addEventListener('click', () => setLobbyMode('quick'));
+    document.getElementById('ir-right-tab-quick').addEventListener('click', () => setLobbyMode('quick'));
+
+    document.querySelectorAll('.ir-diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = Number(btn.dataset.diff);
+        state.difficulty = d;
+        saveState();
+        document.querySelectorAll('.ir-diff-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.diff) === d));
+      });
+    });
+
+    document.getElementById('ir-start-puzzle-btn').addEventListener('click', () => {
+      openPuzzleSession();
+    });
+  }
+
+  // === ЛОГИКА РЕШЕНИЯ ЗАДАЧ ===
+  let currentPuzzle = null;
+  let currentBoard = null;
+  let currentTurn = 'w';
+  let lastMoveCoords = null;
+  let stepIndex = 0; // индекс ожидаемого хода игрока в currentPuzzle.solution
+  let selectedSq = null;
+  let puzzleFailed = false;
+  let puzzleCompleted = false;
+  let bestHintMove = null;
+
+  function pickPuzzleByDiff(diff) {
+    const exact = PUZZLES.filter(p => p.diff === diff);
+    const pool = exact.length ? exact : PUZZLES;
+    const idx = Math.floor(Math.random() * pool.length);
+    return pool[idx];
+  }
+
+  function renderChips() {
+    const box = document.getElementById('ir-pz-chips');
+    if (!box) return;
+    if (!state.historyChips.length) {
+      box.innerHTML = '<span style="font-size:12px; color:#8d96a5;">Пока нет решённых или ошибочных задач</span>';
+      return;
+    }
+    box.innerHTML = state.historyChips.map(c => {
+      const cls = c.type === 'win' ? 'win' : 'fail';
+      return `<span class="ir-result-chip ${cls}">${c.delta}</span>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function syncStatsUI() {
+    const rEl = document.getElementById('ir-pz-rating');
+    const lEl = document.getElementById('ir-pz-level');
+    const lrEl = document.getElementById('ir-lobby-pz-rating');
+    const llEl = document.getElementById('ir-lobby-pz-level');
+    const lsEl = document.getElementById('ir-lobby-pz-solved');
+
+    if (rEl) rEl.textContent = state.rating;
+    if (lEl) lEl.textContent = getPuzzleLevel(state.rating);
+    if (lrEl) lrEl.textContent = state.rating;
+    if (llEl) llEl.textContent = getPuzzleLevel(state.rating);
+    if (lsEl) lsEl.textContent = state.solvedCount;
+
+    renderChips();
+  }
+
+  function loadPuzzle(puzzle) {
+    currentPuzzle = puzzle;
+    currentBoard = cloneBoard(puzzle.board);
+    currentTurn = puzzle.turn;
+    lastMoveCoords = puzzle.lastMove ? { from: puzzle.lastMove.from.slice(), to: puzzle.lastMove.to.slice() } : null;
+    stepIndex = 0;
+    selectedSq = null;
+    puzzleFailed = false;
+    puzzleCompleted = false;
+    bestHintMove = null;
+
+    document.getElementById('ir-pz-title').textContent = puzzle.title;
+    document.getElementById('ir-pz-meta').textContent = `Сложность +${puzzle.diff} · Ход ${currentTurn === 'w' ? 'белых' : 'чёрных'}`;
+    document.getElementById('ir-pz-status').textContent = 'Найдите лучший ход';
+    document.getElementById('ir-pz-show-sol').style.display = 'inline-block';
+
+    syncStatsUI();
+    renderPuzzleBoard();
+  }
+
+  function renderPuzzleBoard() {
+    const boardEl = document.getElementById('ir-puzzle-board');
+    if (!boardEl || !currentBoard) return;
+    boardEl.innerHTML = '';
+
+    const legalTargets = new Set();
+    if (selectedSq) {
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (isLegalPseudoMove(currentBoard, selectedSq, [r, c], currentTurn)) {
+            legalTargets.add(r + ',' + c);
+          }
+        }
+      }
+    }
+
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const sq = document.createElement('div');
+        const isLight = (r + c) % 2 === 0;
+        sq.className = 'ir-p-sq ' + (isLight ? 'light' : 'dark');
+
+        if (
+          lastMoveCoords &&
+          ((lastMoveCoords.from[0] === r && lastMoveCoords.from[1] === c) ||
+           (lastMoveCoords.to[0] === r && lastMoveCoords.to[1] === c))
+        ) {
+          sq.classList.add('last-move');
+        }
+
+        if (selectedSq && selectedSq[0] === r && selectedSq[1] === c) {
+          sq.classList.add('selected');
+        }
+
+        if (
+          bestHintMove &&
+          ((bestHintMove.from[0] === r && bestHintMove.from[1] === c) ||
+           (bestHintMove.to[0] === r && bestHintMove.to[1] === c))
+        ) {
+          sq.classList.add('hint-best');
+        }
+
+        const cell = currentBoard[r][c];
+        if (cell) {
+          const glyphKey = (cell === cell.toLowerCase() ? 'b' : 'w') + cell.toUpperCase();
+          sq.textContent = GLYPHS[glyphKey] || cell;
+        } else if (legalTargets.has(r + ',' + c)) {
+          const dot = document.createElement('div');
+          dot.className = 'ir-p-dot';
+          sq.appendChild(dot);
+        }
+
+        sq.addEventListener('click', () => handlePuzzleSquareClick(r, c));
+        boardEl.appendChild(sq);
+      }
+    }
+  }
+
+  function finishPuzzleSuccess() {
+    puzzleCompleted = true;
+    const gain = Math.max(5, Math.round(currentPuzzle.diff / 25));
+    state.rating += gain;
+    state.solvedCount += 1;
+    state.attemptedCount += 1;
+    state.historyChips.push({ type: 'win', delta: `+${gain}` });
+    saveState();
+    syncStatsUI();
+    document.getElementById('ir-pz-status').textContent = `Задача решена! +${gain} к рейтингу. Нажмите «Далее».`;
+  }
+
+  function finishPuzzleMistake() {
+    if (puzzleFailed) {
+      // Если уже была ошибка в этой задаче — просто возвращаем ход назад без повторного списания
+      document.getElementById('ir-pz-status').textContent = 'Неверный ход. Посмотрите решение или нажмите «Далее».';
+      return;
+    }
+    puzzleFailed = true;
+    const loss = Math.max(4, Math.round(currentPuzzle.diff / 40));
+    state.rating = Math.max(100, state.rating - loss);
+    state.attemptedCount += 1;
+    state.historyChips.push({ type: 'fail', delta: `-${loss}` });
+    saveState();
+    syncStatsUI();
+    document.getElementById('ir-pz-status').textContent = `Ошибка! Ход возвращён (${-loss} рейтинг). Можно посмотреть решение или нажать «Далее».`;
+  }
+
+  function handlePuzzleSquareClick(r, c) {
+    if (puzzleCompleted || !currentPuzzle) return;
+
+    const clickedPiece = getPieceInfo(currentBoard[r][c]);
+
+    if (!selectedSq) {
+      if (clickedPiece && clickedPiece.color === currentTurn) {
+        selectedSq = [r, c];
+        renderPuzzleBoard();
+      }
+      return;
+    }
+
+    if (selectedSq[0] === r && selectedSq[1] === c) {
+      selectedSq = null;
+      renderPuzzleBoard();
+      return;
+    }
+
+    if (clickedPiece && clickedPiece.color === currentTurn) {
+      selectedSq = [r, c];
+      renderPuzzleBoard();
+      return;
+    }
+
+    if (!isLegalPseudoMove(currentBoard, selectedSq, [r, c], currentTurn)) {
+      selectedSq = null;
+      renderPuzzleBoard();
+      return;
+    }
+
+    const expected = currentPuzzle.solution[stepIndex];
+    const isCorrect =
+      expected &&
+      expected.from[0] === selectedSq[0] &&
+      expected.from[1] === selectedSq[1] &&
+      expected.to[0] === r &&
+      expected.to[1] === c;
+
+    if (!isCorrect) {
+      // Возвращаем ход обратно (доска остаётся до хода игрока)
+      selectedSq = null;
+      finishPuzzleMistake();
+      renderPuzzleBoard();
+      return;
+    }
+
+    // Ход верный
+    const prevFrom = selectedSq.slice();
+    const prevTo = [r, c];
+    currentBoard = applyMoveOnBoard(currentBoard, prevFrom, prevTo);
+    lastMoveCoords = { from: prevFrom, to: prevTo };
+    selectedSq = null;
+    stepIndex += 1;
+
+    // Проверяем, есть ли ответ соперника после этого хода
+    if (stepIndex < currentPuzzle.solution.length) {
+      const reply = currentPuzzle.solution[stepIndex];
+      currentBoard = applyMoveOnBoard(currentBoard, reply.from, reply.to);
+      lastMoveCoords = { from: reply.from.slice(), to: reply.to.slice() };
+      stepIndex += 1;
+    }
+
+    renderPuzzleBoard();
+
+    if (stepIndex >= currentPuzzle.solution.length) {
+      if (!puzzleFailed) {
+        finishPuzzleSuccess();
+      } else {
+        document.getElementById('ir-pz-status').textContent = 'Цепочка завершена (ошибка уже была зафиксирована). Нажмите «Далее».';
+      }
+    } else {
+      document.getElementById('ir-pz-status').textContent = 'Верно! Продолжайте серию ходов.';
+    }
+  }
+
+  function openPuzzleSession() {
+    ensurePuzzleDom();
+    document.getElementById('ir-puzzle-arena').classList.add('is-open');
+    loadPuzzle(pickPuzzleByDiff(state.difficulty));
+  }
+
+  function closePuzzleSession() {
+    const arena = document.getElementById('ir-puzzle-arena');
+    if (arena) arena.classList.remove('is-open');
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'ir-pz-exit') {
+      closePuzzleSession();
+    }
+    if (e.target && e.target.id === 'ir-pz-next') {
+      loadPuzzle(pickPuzzleByDiff(state.difficulty));
+    }
+    if (e.target && e.target.id === 'ir-pz-show-sol') {
+      if (currentPuzzle && currentPuzzle.solution[stepIndex]) {
+        bestHintMove = currentPuzzle.solution[stepIndex];
+        e.target.style.display = 'none'; // пропадает после просмотра решения
+        document.getElementById('ir-pz-status').textContent = 'Показан лучший ход. Нажмите «Далее» для следующей задачи.';
+        renderPuzzleBoard();
+      }
+    }
+  });
+
+  // === ПРОФИЛЬ И НАСТРОЙКИ (НАПОЛНЕНИЕ ИНФОЙ И КЛИКАБЕЛЬНОСТЬ) ===
+  function getPlayerName() {
+    const textMatch = document.body.innerText.match(/Игрок:\s*([A-Za-z0-9_]+)/);
+    if (textMatch) return textMatch[1];
+    return localStorage.getItem('irchess_username') || 'Shadow_2';
+  }
+
+  function getGameRatings() {
+    const nums = Array.from(document.querySelectorAll('div, span, p'))
+      .map(el => el.textContent && el.textContent.trim())
+      .filter(t => /^\d{3,4}$/.test(t));
+    return {
+      bullet: nums[0] || '1500',
+      blitz: nums[1] || '1599',
+      rapid: nums[2] || '1500'
+    };
+  }
+
+  function populateProfileAndSettings() {
+    const name = getPlayerName();
+    const ratings = getGameRatings();
+    const level = getPuzzleLevel(state.rating);
+
+    const profileContainers = document.querySelectorAll('#profile-scr, #profile-modal, .profile-modal, [id*="profile"]');
+    profileContainers.forEach(box => {
+      if (box.id === 'ir-fallback-drawer') return;
+      if (box.textContent.trim().length < 15) {
+        box.innerHTML = `
+          <div style="padding:16px;">
+            <h3 style="margin:0 0 10px;">Профиль игрока: ${name}</h3>
+            <div>Уровень решения задач: <strong>${level}</strong></div>
+            <div>Рейтинг задач: <strong>${state.rating}</strong></div>
+            <div>Решено задач: <strong>${state.solvedCount}</strong></div>
+            <div style="margin-top:8px; opacity:0.8;">Bullet: ${ratings.bullet} · Blitz: ${ratings.blitz} · Rapid: ${ratings.rapid}</div>
+          </div>
+        `;
+      }
+    });
+  }
+
+  function openFallbackDrawer(kind) {
+    ensurePuzzleDom();
+    const drawer = document.getElementById('ir-fallback-drawer');
+    const title = document.getElementById('ir-drawer-title');
+    const body = document.getElementById('ir-drawer-body');
+    const name = getPlayerName();
+    const ratings = getGameRatings();
+
+    if (kind === 'profile') {
+      title.textContent = 'Профиль — ' + name;
+      body.innerHTML = `
+        <div><strong>Игрок:</strong> ${name}</div>
+        <div><strong>Уровень решения задач:</strong> ${getPuzzleLevel(state.rating)}</div>
+        <div><strong>Рейтинг задач:</strong> ${state.rating}</div>
+        <div><strong>Решено задач:</strong> ${state.solvedCount} из ${state.attemptedCount}</div>
+        <hr style="border:none; border-top:1px solid rgba(255,255,255,0.1); margin:10px 0;">
+        <div><strong>Bullet:</strong> ${ratings.bullet} · <strong>Blitz:</strong> ${ratings.blitz} · <strong>Rapid:</strong> ${ratings.rapid}</div>
+      `;
+    } else {
+      title.textContent = 'Настройки';
+      body.innerHTML = `
+        <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; cursor:pointer;">
+          <span>Подсветка последнего хода</span>
+          <input type="checkbox" checked id="ir-opt-lastmove">
+        </label>
+        <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; cursor:pointer;">
+          <span>Подсказки ходов</span>
+          <input type="checkbox" checked id="ir-opt-hints">
+        </label>
+        <button type="button" class="ir-sec-btn" style="width:100%; margin-top:6px;" id="ir-reset-pz-btn">Сбросить статистику задач</button>
+      `;
+      setTimeout(() => {
+        const resetBtn = document.getElementById('ir-reset-pz-btn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            Object.assign(state, DEFAULT_STATE, { historyChips: [] });
+            saveState();
+            syncStatsUI();
+            body.insertAdjacentHTML('beforeend', '<div style="margin-top:8px; color:#86efac;">Статистика задач сброшена.</div>');
+          });
+        }
+      }, 0);
+    }
+
+    drawer.classList.add('is-open');
+  }
+
+  // Перехватываем клики по верхним кнопкам "Профиль" и "Настройки", если родной обработчик не открыл окно
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button, a, [role="button"]');
+    if (!btn) return;
+    const label = (btn.textContent || '').trim().toLowerCase();
+
+    if (label === 'профиль' || label === 'profile') {
+      populateProfileAndSettings();
+      setTimeout(() => {
+        const anyOpen = Array.from(document.querySelectorAll('#profile-scr, #profile-modal, .profile-modal, [id*="profile"]'))
+          .some(el => el.id !== 'ir-fallback-drawer' && getComputedStyle(el).display !== 'none' && el.offsetHeight > 40);
+        if (!anyOpen) openFallbackDrawer('profile');
+      }, 60);
+    }
+
+    if (label === 'настройки' || label === 'settings') {
+      setTimeout(() => {
+        const anyOpen = Array.from(document.querySelectorAll('#settings-scr, #settings-modal, .settings-modal, [id*="settings"]'))
+          .some(el => el.id !== 'ir-fallback-drawer' && getComputedStyle(el).display !== 'none' && el.offsetHeight > 40);
+        if (!anyOpen) openFallbackDrawer('settings');
+      }, 60);
+    }
+  }, true);
+
+  function initAll() {
+    setupLobbyLayout();
+    populateProfileAndSettings();
+    syncStatsUI();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAll);
+  } else {
+    initAll();
+  }
+  window.addEventListener('load', initAll);
 })();
 </script>
     
