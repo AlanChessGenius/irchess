@@ -1071,55 +1071,55 @@ if (el) el.innerText = count;
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
 function playSound(type) {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
 
-if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (!window._irAudioCtx) {
+      window._irAudioCtx = new AudioContextClass();
+    }
+    const ctx = window._irAudioCtx;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
 
-const now = audioCtx.currentTime;
+    const now = ctx.currentTime;
+    const tone = (f1, f2, dur, wave, vol, delay = 0) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(f1, now + delay);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(1, f2), now + delay + dur);
+      gain.gain.setValueAtTime(vol, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + delay);
+      osc.stop(now + delay + dur);
+    };
 
-const tone = (f1, f2, dur, wave, vol, delay = 0) => {
-
-const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-
-osc.type = wave;
-
-osc.frequency.setValueAtTime(f1, now + delay);
-
-osc.frequency.exponentialRampToValueAtTime(f2, now + delay + dur);
-
-gain.gain.setValueAtTime(vol, now + delay);
-
-gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
-
-osc.connect(gain); gain.connect(audioCtx.destination);
-
-osc.start(now + delay); osc.stop(now + delay + dur);
-
-};
-
-if (type === 'move') tone(180, 75, 0.08, 'triangle', 0.3);
-
-else if (type === 'capture') tone(320, 90, 0.11, 'sawtooth', 0.22);
-
-else if (type === 'check') { tone(520, 440, 0.12, 'sine', 0.25, 0); tone(660, 580, 0.14, 'sine', 0.25, 0.12); }
-
-else if (type === 'mate') { tone(440, 440, 0.25, 'triangle', 0.25, 0); tone(554, 554, 0.25, 'triangle', 0.25, 0.12); tone(659, 659, 0.45, 'triangle', 0.3, 0.24); }
-
+    if (type === 'mate') {
+      tone(523.25, 659.25, 0.14, 'triangle', 0.12, 0);
+      tone(783.99, 1046.5, 0.25, 'triangle', 0.12, 0.12);
+    } else if (type === 'check') {
+      tone(880, 660, 0.12, 'sawtooth', 0.08, 0);
+    } else if (type === 'capture') {
+      tone(320, 140, 0.11, 'square', 0.09, 0);
+    } else {
+      tone(240, 160, 0.08, 'sine', 0.1, 0);
+    }
+  } catch (_) {}
 }
 
 function triggerMoveSound(m) {
-
-if (game.in_checkmate()) playSound('mate');
-
-else if (game.in_check()) playSound('check');
-
-else if (m && m.captured) playSound('capture');
-
-else playSound('move');
-
+  try {
+    if (!game) return;
+    if (game.in_checkmate && game.in_checkmate()) playSound('mate');
+    else if (game.in_check && game.in_check()) playSound('check');
+    else if (m && m.captured) playSound('capture');
+    else playSound('move');
+  } catch (_) {}
 }
-
-
-
 
 const names = ["Storm", "Ace", "Nova", "Rex", "Shadow", "King", "Wolf", "Alpha", "Titan", "Viper"];
 function getUser() {
@@ -1368,10 +1368,11 @@ updateClocksUI();
 }
 
 function formatTime(ms) {
-
-const s = Math.ceil(ms / 1000);
-
-return String(Math.floor(s / 60)).padStart(2, '0') + ':' + ':' + String(s % 60).padStart(2, '0');
+  const safeMs = Math.max(0, Number(ms) || 0);
+  const s = Math.ceil(safeMs / 1000);
+  const mins = String(Math.floor(s / 60)).padStart(2, '0');
+  const secs = String(s % 60).padStart(2, '0');
+  return mins + ':' + secs;
 
 }
 
@@ -1548,34 +1549,47 @@ document.getElementById('promo-scr').style.display = 'flex'; return true;
 return execMove(from, to, 'q');
 
 }
-
 function execMove(from, to, promotion) {
+  const m = game.move({ from, to, promotion });
+  if (!m) return false;
 
-const m = game.move({ from, to, promotion }); if (!m) return false;
+  sel = null;
+  lastMove = { from: m.from, to: m.to };
 
-sel = null; lastMove = { from: m.from, to: m.to };
+  triggerMoveSound(m);
 
-triggerMoveSound(m);
+  try {
+    if (!isOffline && currentRoomId && typeof socket !== 'undefined') {
+      socket.emit('move', {
+        roomId: currentRoomId,
+        moveData: { from: m.from, to: m.to, promotion }
+      });
+    }
+  } catch (_) {}
 
-if (!isOffline && currentRoomId) socket.emit('move', { roomId: currentRoomId, moveData: { from: m.from, to: m.to, promotion } });
+  try {
+    if (typeof checkBoardGameOver === 'function') {
+      checkBoardGameOver();
+    }
+  } catch (_) {}
 
-checkBoardGameOver(); return true;
-
+  return true;
 }
 
 function squareClick(id) {
+  if (gameFinished || !game) return;
 
-if (gameFinished) return;
+  const p = game.get(id);
 
-const p = game.get(id);
+  if (sel === id) {
+    sel = null;
+  } else if (canControl(p)) {
+    sel = id;
+  } else if (sel && !tryMove(sel, id)) {
+    sel = null;
+  }
 
-if (sel === id) sel = null;
-
-else if (canControl(p)) sel = id;
-
-else if (sel && !tryMove(sel, id)) sel = null;
-
-render();
+  render();
 
 }
 
