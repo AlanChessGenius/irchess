@@ -761,6 +761,122 @@ padding: 12px; margin-bottom: 12px; text-align: left; display: flex; align-items
 .ir-mode-card:active {
   transform: translateY(0);
 }
+
+    /* Доска и фигуры — клики должны доходить до клеток и фигур */
+#board,
+#board * {
+  pointer-events: auto;
+}
+
+#board .sq {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+#board .p-i {
+  position: relative;
+  z-index: 2;
+  pointer-events: none; /* клик проходит сквозь картинку фигуры на клетку .sq с onclick */
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+#board .legal-dot,
+#board .legal-cap,
+#board .move-badge {
+  pointer-events: none;
+}
+
+/* Скрытые элементы не должны перехватывать клики по фону */
+[style*="display: none"],
+[style*="display:none"],
+.hidden,
+.is-hidden {
+  pointer-events: none !important;
+}
+
+/* Аккуратный вид большого меню без "колхоза" */
+.ir-menu-wrap,
+#menu-scr,
+#lobby-scr {
+  max-width: 880px;
+  width: calc(100% - 32px);
+  margin: 24px auto;
+  padding: 24px;
+  border-radius: 18px;
+  background: rgba(18, 21, 27, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+  position: relative;
+  z-index: 5;
+}
+
+.ir-menu-grid,
+.modes-grid,
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.ir-menu-card,
+.mode-btn,
+.menu-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  min-height: 54px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #f3f5f8;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.ir-menu-card:hover,
+.mode-btn:hover,
+.menu-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(245, 194, 66, 0.45);
+  transform: translateY(-1px);
+}
+
+.ir-menu-card:active,
+.mode-btn:active,
+.menu-btn:active {
+  transform: translateY(0);
+}
+
+/* Модалки и настройки должны быть выше обычного меню */
+.modal,
+.modal-backdrop,
+.settings-modal,
+#settings-scr,
+#modal-scr,
+[id*="modal"] {
+  z-index: 40;
+}
+
+.modal button,
+.settings-modal button,
+[id*="modal"] button,
+[class*="tab"] {
+  position: relative;
+  z-index: 45;
+  pointer-events: auto;
+  cursor: pointer;
+}
     
 </style>
 
@@ -3285,23 +3401,35 @@ setInterval(styleAndFixUserSettingsBtn, 400);
 
 <script>
 (function () {
-  function unlockMenuClicks() {
-    document.querySelectorAll('div, section, aside, nav').forEach(function (el) {
-      const st = window.getComputedStyle(el);
-      const isHidden =
-        st.display === 'none' ||
-        st.visibility === 'hidden' ||
-        Number(st.opacity) === 0;
+  function syncInteractiveLayers() {
+    document.querySelectorAll('[style*="display: none"], [style*="display:none"], .hidden').forEach(function (el) {
+      el.style.pointerEvents = 'none';
+    });
 
-      if (isHidden) {
-        el.style.pointerEvents = 'none';
+    document.querySelectorAll('#board, #board .sq, button, [role="button"], [onclick]').forEach(function (el) {
+      const hidden =
+        el.hidden ||
+        el.style.display === 'none' ||
+        el.closest('[style*="display: none"], [style*="display:none"], .hidden');
+      if (!hidden) {
+        el.style.pointerEvents = 'auto';
       }
+    });
+
+    document.querySelectorAll('#board .p-i, #board .legal-dot, #board .legal-cap, #board .move-badge').forEach(function (el) {
+      el.style.pointerEvents = 'none';
     });
   }
 
- document.addEventListener('DOMContentLoaded', unlockMenuClicks);
-  window.addEventListener('load', unlockMenuClicks);
-  unlockMenuClicks();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncInteractiveLayers);
+  } else {
+    syncInteractiveLayers();
+  }
+  window.addEventListener('load', syncInteractiveLayers);
+  document.addEventListener('click', function () {
+    requestAnimationFrame(syncInteractiveLayers);
+  }, true);
 })();
 </script>
     
